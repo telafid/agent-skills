@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Report startup status when a founder asks where the company stands, what decisions are recorded, what has gone stale or which founder skill to run next.",
+  "references": [
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/status/SKILL.md",
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/shared/conventions.md"
+  ]
+}

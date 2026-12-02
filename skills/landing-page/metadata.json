@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Write landing page copy when a founder needs a hero, benefits, FAQ and call to action for a startup product page.",
+  "references": [
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/landing-page/SKILL.md",
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/shared/conventions.md"
+  ]
+}

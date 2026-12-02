@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Assess whether a startup idea is worth building. Use when a founder wants to validate demand, test an idea or decide whether to build, pivot or stop.",
+  "references": [
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/validate-idea/SKILL.md",
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/shared/conventions.md"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Scope an MVP when a founder needs to cut a feature wishlist, estimate a solo build or decide what must work for the first users.",
+  "references": [
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/mvp-scope/SKILL.md",
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/shared/conventions.md"
+  ]
+}

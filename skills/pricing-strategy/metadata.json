@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Design pricing tiers when a founder asks what to charge, how to choose a pricing model or whether a plan covers its costs.",
+  "references": [
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/pricing-strategy/SKILL.md",
+    "https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/shared/conventions.md"
+  ]
+}

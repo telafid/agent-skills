@@ -1,79 +1,81 @@
 # Agent Skills
 
-A collection of skills for AI coding agents. A skill is a packaged set of instructions and references that an agent loads when a task needs it.
+A collection of 15 skills for software design and startup work. Ask your coding agent to compare ways to refactor a checkout flow, prepare your next customer interview, or price a product for its first buyers.
 
-Skills follow the [Agent Skills](https://agentskills.io/) format. They work in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and other agents that the [skills](https://github.com/vercel-labs/skills) CLI supports.
+![An open index-card box with cards for a code diagram and a pricing grid.](assets/field-notes.webp)
 
-[![skills.sh](https://skills.sh/b/tenlisboa/agent-skills)](https://skills.sh/tenlisboa/agent-skills)
+## Quick start
 
-## Installation
-
-```bash
-npx skills add tenlisboa/agent-skills
-```
-
-To install one skill only:
+Run this in your project to install one skill and its references.
 
 ```bash
-npx skills add tenlisboa/agent-skills --skill design-patterns
+npx skills add telafid/agent-skills --skill design-patterns
 ```
 
-## Available Skills
+Then give your agent a real piece of work.
 
-### design-patterns
+> We’re adding a fifth payment provider. Look at the checkout switch and show me what it would cost to keep it, use a function table, or introduce Strategy.
 
-Refactors code and restructures architectures with 22 of the 23 Gang of Four design patterns, without dogma. The agent finds the places where change hurts and builds a **Refactor Map**. For each place, the map offers a full pattern, a lighter adaptation and a do-nothing option, with the cost of each one. The user chooses, and the agent applies the choices in small steps that keep the tests green.
+To choose from the whole collection, run `npx skills add telafid/agent-skills`. The skills work with Claude Code, Codex, Cursor, GitHub Copilot and other agents supported by the [skills CLI](https://github.com/vercel-labs/skills). [Browse on skills.sh](https://skills.sh/telafid/agent-skills)
 
-**Use when:**
+## Refactor code
 
-- "Refactor this module with design patterns"
-- "This class is a god class" or "this switch keeps growing"
-- "We will add more payment providers (or formats, or states) next quarter"
-- "Which pattern fits here?" or "Is a Strategy overkill for this?"
-- "Restructure this monolith" or "put this vendor SDK behind an interface"
-- "Remove this Singleton"
+**design-patterns** helps you work through a design question, refactor one hotspot, or map a whole module. For a module review, the agent builds a *Refactor Map*. Each entry points to the code, explains why the next change will be hard, and compares three options with their costs. You choose which changes to make. [Open the skill](skills/design-patterns/SKILL.md)
 
-**What it covers:**
+In the checkout example, a function table may be enough if each provider is a stateless function. If each provider needs its own configuration and lifecycle, a Strategy object may earn its place. The catalog covers 22 Gang of Four patterns and includes a starting point for common code smells. [Look up a code smell](skills/design-patterns/references/smells-to-patterns.md)
 
-- Three modes: answer a question, refactor one place, or map a whole module or architecture
-- A decision ladder from "leave it" to the full pattern, with the lighter form preferred in languages with first-class functions
-- One reference file for each of the 22 patterns. Each file has signals in code, counter-signals and a safe refactoring path with a stop point. It also has adaptations per language, the architecture-scale form, neighbors and a TypeScript example
-- A routing index from 23 code smells to the first refactoring and the pattern candidates
-- A playbook for large refactors: hotspots from churn and complexity, characterization tests, branch by abstraction, strangler fig, parallel change and metrics
+## Build a startup
 
-**Example of a map row:**
+The founder skills share decisions through Markdown files in your project’s `founder/` directory. Start with the question you have today. Every skill includes the references it needs for a standalone installation.
 
-```markdown
-### 1. Payment dispatch (`shop/orders.py:59`)
-- **Signal:** a 4-branch if/elif on `order.payment_method`. More methods are planned.
-- **Options:**
-  - **A. Full pattern:** Strategy with one class per method. Cost: about +60 lines, 4 classes.
-  - **B. Lighter:** a dict of payment functions. Cost: about +25 lines.
-  - **C. Leave it:** fine if only one or two methods come.
-- **Recommendation:** B, because the methods hold no state.
-- **Question:** Will a new method need inputs other than the card token?
+### Research the idea
+
+| Skill | What you can take into the next conversation |
+| --- | --- |
+| [validate-idea](skills/validate-idea/SKILL.md) | A seven-part scorecard, three affordable experiments and a build, pivot or stop decision. |
+| [user-interviews](skills/user-interviews/SKILL.md) | A 25-minute interview script that asks about past behavior, plus a way to compare responses. |
+| [persona-gen](skills/persona-gen/SKILL.md) | Three customer profiles ranked by urgency, willingness to pay and ease of reaching them. |
+| [competitor-matrix](skills/competitor-matrix/SKILL.md) | A sourced comparison of alternatives, with pricing, feature gaps and a niche to investigate. |
+| [product-brief](skills/product-brief/SKILL.md) | A brief that names the buyer, the problem, the first release and how to measure progress. |
+
+### Scope, price and launch
+
+| Skill | What you can use |
+| --- | --- |
+| [mvp-scope](skills/mvp-scope/SKILL.md) | A feature shortlist, a path to first value and a solo build estimate. |
+| [pricing-strategy](skills/pricing-strategy/SKILL.md) | Three plans with prices, limits, margins and reasons to upgrade. |
+| [go-to-market](skills/go-to-market/SKILL.md) | A launch calendar and a 90-day plan with channels, budgets and targets. |
+| [landing-page](skills/landing-page/SKILL.md) | Page copy from headline to call to action, with an FAQ and search metadata. |
+| [email-sequence](skills/email-sequence/SKILL.md) | Five to seven onboarding or re-engagement emails with timing and subject lines to test. |
+
+### Track progress and prepare to raise
+
+| Skill | What you can use |
+| --- | --- |
+| [metrics-dashboard](skills/metrics-dashboard/SKILL.md) | Five measures for your current stage and a weekly review sheet. |
+| [fundraise-prep](skills/fundraise-prep/SKILL.md) | A readiness assessment, round size, investor selection criteria and a 12-week timeline. |
+| [pitch-deck](skills/pitch-deck/SKILL.md) | A 12-slide investor outline or a draft of the one slide you’re working on. |
+| [status](skills/status/SKILL.md) | A read-only report of saved decisions, stale figures and open questions. |
+
+### How one skill picks up where another left off
+
+> Write our landing page with the prices we already decided. We now have 18 pilot studios. Invite people to join the waitlist.
+
+In the test project, the pricing file already listed Solo at **$37** and Team at **$89** per studio per month. The landing-page skill used both prices and updated the recorded pilot count from 12 to 18. A later status check surfaced the missing supplier price sheet and reported that the pricing decision was 61 days old. [Landing-page evaluation](evals/landing-page/results.md) · [Status evaluation](evals/status/results.md)
+
+## Contributing
+
+Each skill lives in `skills/<name>/`. Its evaluation lives in `evals/<name>/`, where you can compare runs with and without the skill. See the [contributor guide](AGENTS.md) for the file layout and test procedure.
+
+```bash
+python3 scripts/check.py --ts
+npx skills add . --list
 ```
 
-## Skill Structure
+## Credits and license
 
-```
-skills/
-  design-patterns/
-    SKILL.md          # Workflow: modes, Refactor Map, phases
-    metadata.json     # Version and sources
-    references/       # One file per pattern, plus smells, criticism and playbook
-evals/
-  design-patterns/    # Scenarios, fixture code and results of the skill tests
-```
+The founder skills adapt workflows by Emotix. Each includes the upstream MIT license and links to the source revision. [Claude Skills for Founders](https://github.com/emotixco/claude-skills-founder)
 
-## Testing
+The design-pattern references use original examples and follow Alexander Shvets’s pattern catalog. [Refactoring Guru](https://refactoring.guru/design-patterns) · [Content usage policy](https://refactoring.guru/content-usage-policy)
 
-Each skill has test scenarios in `evals/<skill-name>/`. The scenarios ran with and without the skill, and `results.md` records the difference. See [AGENTS.md](AGENTS.md) to add a skill.
-
-## Credits
-
-The pattern catalog follows [Refactoring Guru](https://refactoring.guru/design-patterns) by Alexander Shvets. The text in this repository is original. Each reference file links to its source page, under the site's [content usage policy](https://refactoring.guru/content-usage-policy).
-
-## License
-
-MIT
+This collection is available under the [MIT license](LICENSE).

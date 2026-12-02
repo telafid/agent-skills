@@ -5,6 +5,26 @@
       "title": "Refactoring",
       "description": "Skills that refactor code and restructure architectures with the user in the loop.",
       "skills": ["design-patterns"]
+    },
+    {
+      "title": "Founder",
+      "description": "Skills for startup research, launch planning, fundraising and company metrics.",
+      "skills": [
+        "validate-idea",
+        "product-brief",
+        "competitor-matrix",
+        "persona-gen",
+        "user-interviews",
+        "mvp-scope",
+        "pricing-strategy",
+        "go-to-market",
+        "landing-page",
+        "email-sequence",
+        "pitch-deck",
+        "fundraise-prep",
+        "metrics-dashboard",
+        "status"
+      ]
     }
   ]
 }
