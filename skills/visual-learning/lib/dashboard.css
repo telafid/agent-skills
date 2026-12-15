@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Dashboard (lib/dashboard.css). Classes av-db-*. Loads after engine.css,
+   which gives the base tokens and .av-bt. Source: design/src/dashboard.css.
+
+   Part 1 carries the shared tokens and rules of design/src/proposed-changes.css
+   (C1, C4, C10, C11, C12) that the dashboard needs, with the same values.
+   They are harmless duplicates once engine.css has them.
+   ========================================================================== */
+:root {
+  --av-radius-control: 8px;
+  --av-shadow-float: 0 18px 40px -12px rgba(27, 33, 48, .28), 0 2px 6px rgba(27, 33, 48, .08);
+  --av-hover: color-mix(in srgb, var(--av-ink) 6%, transparent);
+  --av-selection: color-mix(in srgb, var(--av-blue) 22%, transparent);
+  --av-ease-out: cubic-bezier(.16, 1, .3, 1);
+  --av-duration: 220ms;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --av-shadow-float: 0 18px 40px -12px rgba(0, 0, 0, .75), 0 0 0 1px var(--av-line-strong);
+    --av-hover: color-mix(in srgb, var(--av-ink) 8%, transparent);
+    --av-selection: color-mix(in srgb, var(--av-blue) 32%, transparent);
+  }
+}
+::selection { background: var(--av-selection); color: inherit; }
+:root { caret-color: var(--av-blue); scrollbar-color: var(--av-line-strong) transparent; }
+.av-bt { border-radius: var(--av-radius-control); text-decoration: none; transition: border-color var(--av-duration) var(--av-ease-out), background-color var(--av-duration) var(--av-ease-out); }
+.av-bt-strong:hover:not(:disabled), .av-bt-action:hover:not(:disabled) { background: color-mix(in srgb, var(--av-ink) 84%, var(--av-bg)); border-color: color-mix(in srgb, var(--av-ink) 84%, var(--av-bg)); }
+.av-bt-light:hover:not(:disabled) { background: var(--av-hover); }
+.av-bt:active:not(:disabled) { transform: translateY(1px); }
+a.av-bt:not(.av-bt-strong):not(.av-bt-action) { color: var(--av-ink); }
+.av-kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid var(--av-line-strong); border-bottom-width: 2px; border-radius: 4px; font-family: var(--av-mono); font-size: 11px; font-weight: 600; line-height: 1; color: var(--av-muted); background: var(--av-paper); }
+.av-svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ==========================================================================
+   Part 2. Dashboard layout, from design/src/dashboard.css.
+   ========================================================================== */
+html, body.av-db { height: auto; min-height: 100%; }
+body.av-db { overflow: auto; }
+
+/* ---------- Top bar: same metrics as .av-top ---------- */
+.av-db-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; min-height: 63px; padding: 10px 20px; border-bottom: 1px solid var(--av-line); background: var(--av-bg); }
+.av-db-brand { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.av-db-brand small { font-size: 12px; color: var(--av-muted); }
+.av-db-brand strong { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av-db-back { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--av-muted); text-decoration: none; }
+.av-db-back:hover { color: var(--av-ink); text-decoration: underline; text-underline-offset: 2px; }
+.av-db-back .av-svg { width: 13px; height: 13px; }
+.av-db-server { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--av-mono); font-size: 12px; color: var(--av-muted); }
+.av-db-server::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--av-green); }
+
+.av-db-main { max-width: 1180px; margin: 0 auto; padding: 36px 32px 72px; }
+
+/* ---------- Study header ---------- */
+.av-db-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 40px; align-items: end; padding-bottom: 28px; }
+.av-db-h1 { margin: 0; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.12; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; max-width: 24ch; }
+.av-db-request { margin: 10px 0 0; font-size: 15px; color: var(--av-muted); max-width: 60ch; }
+.av-db-request q { quotes: "“" "”"; color: var(--av-ink); }
+.av-db-meta { margin: 8px 0 0; font-size: 13px; color: var(--av-muted); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.av-db-meta span + span::before { content: "·"; margin-right: 14px; color: var(--av-line-strong); }
+.av-db-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.av-db-cta .av-bt { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+.av-db-cta small { font-size: 12.5px; color: var(--av-muted); }
+
+/* ---------- Layout: phases | detail ---------- */
+/* The detail sits in the list, right after the selected phase. On a wide screen the
+   list becomes display: contents and the detail moves to column 2. On a narrow
+   screen it stays under its phase, as an open accordion. */
+.av-db-layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: repeat(9, auto) 1fr; gap: 0 40px; align-items: start; }
+.av-db-thread { grid-column: 1; margin: 0 0 10px; font-size: 13px; color: var(--av-muted); line-height: 1.45; padding-left: 60px; max-width: 44ch; }
+.av-db-phases { display: contents; list-style: none; }
+.av-db-phase { grid-column: 1; list-style: none; }
+.av-db-detail-slot { grid-column: 2; grid-row: 2 / -1; align-self: start; list-style: none; }
+
+/* Phase row */
+.av-db-phase { position: relative; }
+.av-db-phase:not(:last-child)::after { content: ""; position: absolute; left: 28px; top: 46px; bottom: -6px; border-left: 1px solid var(--av-line-strong); }
+.av-db-phase.av-db-planned:not(:last-child)::after { border-left-style: dashed; border-color: var(--av-line); }
+.av-db-phase-bt { position: relative; z-index: 1; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 16px; width: 100%; padding: 14px 14px 16px; border: 0; border-radius: var(--av-radius); background: transparent; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.av-db-phase-bt:hover { background: var(--av-hover); }
+.av-db-phase-bt[aria-current="true"] { background: var(--av-paper); box-shadow: inset 0 0 0 1px var(--av-line-strong); }
+.av-db-num { position: relative; z-index: 1; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-family: var(--av-mono); font-size: 13px; font-weight: 650; background: var(--av-bg); border: 1.5px solid var(--av-ink); }
+.av-db-done .av-db-num { background: var(--av-ink); color: var(--av-bg); }
+.av-db-planned .av-db-num { border: 1.5px dashed var(--av-line-strong); color: var(--av-muted); }
+.av-db-phase-bt[aria-current="true"] .av-db-num { box-shadow: 0 0 0 4px var(--av-paper); }
+.av-db-phase-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-top: 4px; }
+.av-db-phase-title { display: flex; align-items: baseline; gap: 10px; }
+.av-db-phase-title strong { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.av-db-planned .av-db-phase-title strong { font-weight: 550; }
+.av-db-hook { margin: 0; font-size: 14px; line-height: 1.45; color: var(--av-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.av-db-tag { margin-left: auto; flex: none; font-size: 12px; font-weight: 600; line-height: 1; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--av-line-strong); color: var(--av-ink); white-space: nowrap; }
+.av-db-planned .av-db-tag { border-style: dashed; color: var(--av-muted); font-weight: 500; }
+.av-db-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12.5px; color: var(--av-muted); }
+.av-db-flag { display: inline-flex; align-items: center; gap: 6px; color: var(--av-red); font-weight: 600; }
+.av-db-flag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* Segmented progress: the same marks as the phase progress bar (.av-progress) */
+.av-db-segs { list-style: none; margin: 0; padding: 12px 0 0; display: flex; gap: 3px; }
+.av-db-segs li { flex: 1; height: 4px; border-radius: 2px; background: var(--av-line); position: relative; }
+.av-db-segs .av-db-seg-done { background: var(--av-muted); }
+.av-db-segs .av-db-seg-current { background: var(--av-ink); }
+.av-db-segs .av-db-seg-wrong { background: var(--av-red); }
+.av-db-segs .av-db-seg-prediction::before { content: "?"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 600; color: var(--av-muted); }
+.av-db-segs-lg { padding-top: 16px; gap: 4px; }
+.av-db-segs-lg li { height: 6px; border-radius: 3px; }
+.av-db-segs-lg .av-db-seg-prediction::before { top: -15px; }
+
+/* ---------- Detail of the selected phase ---------- */
+.av-db-detail { background: var(--av-paper); border: 1px solid var(--av-line); border-radius: 14px; padding: 24px 28px 28px; }
+.av-db-detail-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; }
+.av-db-detail-head small { font-size: 12.5px; color: var(--av-muted); }
+.av-db-h2 { margin: 2px 0 0; font-size: 24px; line-height: 1.15; font-weight: 650; letter-spacing: -.01em; }
+.av-db-progress-line { margin: 8px 0 0; font-size: 13px; color: var(--av-muted); font-variant-numeric: tabular-nums; }
+
+.av-db-last { margin-top: 22px; padding: 16px 18px; border-radius: var(--av-radius); background: var(--av-bg); }
+.av-db-last-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--av-muted); }
+.av-db-last-head strong { color: var(--av-ink); font-weight: 600; }
+.av-db-last-head .av-svg { width: 15px; height: 15px; }
+.av-db-last blockquote { margin: 10px 0 0; font-size: 18px; line-height: 1.45; font-weight: 500; letter-spacing: -.005em; text-wrap: pretty; }
+.av-db-last blockquote::before { content: "“"; } .av-db-last blockquote::after { content: "”"; }
+.av-db-last p { margin: 8px 0 0; font-size: 13px; color: var(--av-muted); }
+.av-db-last .av-db-last-flag { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--av-line); color: var(--av-red); font-weight: 500; }
+.av-db-last-flag .av-svg { width: 14px; height: 14px; margin-top: 2px; }
+
+.av-db-section { margin-top: 28px; }
+.av-db-h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.av-db-h3 span { font-weight: 500; color: var(--av-muted); font-family: var(--av-mono); font-size: 12.5px; }
+
+.av-db-answers { list-style: none; margin: 0; padding: 0; }
+.av-db-answer { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--av-line); }
+.av-db-answer:first-child { border-top: 0; }
+.av-db-scene-n { font-family: var(--av-mono); font-size: 12.5px; color: var(--av-muted); font-variant-numeric: tabular-nums; }
+.av-db-q { font-size: 14px; line-height: 1.4; }
+.av-db-a { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.av-db-a .av-svg { width: 15px; height: 15px; stroke-width: 2.25; }
+.av-db-a.av-db-right { color: var(--av-green); }
+.av-db-a.av-db-wrong { color: var(--av-red); }
+.av-db-a .av-db-a-num { font-family: var(--av-mono); }
+.av-db-correct { grid-column: 2 / -1; font-size: 13px; color: var(--av-muted); }
+.av-db-correct b { color: var(--av-ink); font-weight: 600; font-family: var(--av-mono); }
+
+.av-db-error { padding: 14px 16px; border-radius: var(--av-radius); background: color-mix(in srgb, var(--av-red) 6%, var(--av-paper)); border: 1px solid color-mix(in srgb, var(--av-red) 28%, transparent); }
+.av-db-error-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; color: var(--av-muted); }
+.av-db-phase.av-db-phase-last::after { display: none; }
+@media (max-width: 960px) { .av-db-detail-slot[style] { grid-row: auto !important; } }
+.av-db-error-head strong { display: inline-flex; align-items: center; gap: 6px; color: var(--av-red); font-weight: 600; font-size: 13px; }
+.av-db-error-head .av-svg { width: 15px; height: 15px; }
+.av-db-error blockquote { margin: 8px 0 0; font-size: 15px; line-height: 1.45; font-style: italic; }
+.av-db-error blockquote::before { content: "“"; } .av-db-error blockquote::after { content: "”"; }
+.av-db-why { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--av-muted); }
+.av-db-why b { color: var(--av-ink); font-weight: 600; }
+
+/* Notes, read only: the notebook block styles without chrome */
+.av-db-notes { border-top: 1px solid var(--av-line); }
+.av-db-notes .av-nb-block { padding: 12px 0 14px; }
+.av-db-notes .av-nb-block:first-child { border-top: 0; }
+.av-db-notes .av-nb-frame { max-width: 400px; } /* at most 1.25 px per canvas unit: 320 units x 1.25 */
+.av-db-notes-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 14px 16px; border: 1px dashed var(--av-line-strong); border-radius: var(--av-radius); font-size: 14px; color: var(--av-muted); }
+
+/* ---------- Study list ---------- */
+.av-db-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--av-line); }
+.av-db-list-head p { margin: 0; font-size: 13px; color: var(--av-muted); }
+.av-db-studies { list-style: none; margin: 0; padding: 0; }
+.av-db-study { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 40px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--av-line); }
+.av-db-study h2 { margin: 0; font-size: 21px; line-height: 1.2; font-weight: 650; letter-spacing: -.01em; }
+.av-db-study h2 a { color: inherit; text-decoration: none; }
+.av-db-study h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.av-db-study .av-db-request { margin-top: 6px; font-size: 14px; }
+.av-db-strip { list-style: none; display: flex; gap: 4px; margin: 14px 0 0; padding: 0; max-width: 420px; }
+.av-db-strip li { flex: 1; display: flex; flex-direction: column; gap: 5px; font-family: var(--av-mono); font-size: 11px; color: var(--av-muted); }
+.av-db-strip li::before { content: ""; height: 6px; border-radius: 3px; border: 1px dashed var(--av-line-strong); }
+.av-db-strip li.av-db-strip-ready::before { border: 0; background: var(--av-ink); }
+.av-db-strip li.av-db-strip-ready { color: var(--av-ink); font-weight: 600; }
+.av-db-hint { margin: 28px 0 0; font-size: 14px; color: var(--av-muted); }
+.av-db-hint q { color: var(--av-ink); }
+
+/* ---------- Zero studies ---------- */
+.av-db-zero { max-width: 520px; margin: 9vh auto 0; display: flex; flex-direction: column; gap: 12px; }
+.av-db-zero svg { width: 220px; height: auto; color: var(--av-line-strong); margin-bottom: 8px; }
+.av-db-zero h1 { margin: 0; font-size: 26px; font-weight: 650; letter-spacing: -.01em; }
+.av-db-zero p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--av-muted); }
+.av-db-zero q { color: var(--av-ink); }
+.av-db-zero code { font-family: var(--av-mono); font-size: 12.5px; color: var(--av-muted); overflow-wrap: anywhere; }
+
+/* ---------- Narrow ---------- */
+@media (max-width: 960px) {
+  .av-db-layout { grid-template-columns: minmax(0, 1fr); }
+  .av-db-layout { grid-template-rows: none; }
+  .av-db-detail-slot { grid-column: 1; grid-row: auto; position: static; margin: 4px 0 18px; }
+  .av-db-thread { padding-left: 0; }
+}
+@media (max-width: 640px) {
+  .av-db-top { padding: 8px 14px; min-height: 52px; }
+  .av-db-server { display: none; }
+  .av-db-main { padding: 22px 16px 56px; }
+  .av-db-head { grid-template-columns: minmax(0, 1fr); padding-bottom: 20px; }
+  .av-db-h1 { font-size: 25px; }
+  .av-db-request { font-size: 14px; }
+  .av-db-cta { align-items: stretch; }
+  .av-db-cta .av-bt { justify-content: center; }
+  .av-db-cta small { text-align: center; }
+  .av-db-phase-bt { padding: 12px 10px 14px; gap: 2px 12px; }
+  .av-db-phase:not(:last-child)::after { left: 24px; }
+  .av-db-detail { padding: 18px 16px 20px; border-radius: 12px; }
+  .av-db-h2 { font-size: 21px; }
+  .av-db-detail-head .av-bt { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+  .av-db-last blockquote { font-size: 16px; }
+  .av-db-answer { grid-template-columns: 22px minmax(0, 1fr); }
+  .av-db-a { grid-column: 2; }
+  .av-db-study { grid-template-columns: minmax(0, 1fr); }
+  .av-db-study .av-bt { justify-content: center; }
+}
+
+/* ==========================================================================
+   Part 3. Additions to the design CSS.
+   ========================================================================== */
+.av-db-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.av-db-cta .av-bt[aria-disabled="true"], .av-db-detail-head .av-bt[aria-disabled="true"] { opacity: .45; cursor: not-allowed; pointer-events: none; }
+.av-db-detail-note { margin: 10px 0 0; font-size: 13px; color: var(--av-muted); }
+.av-db-hook-full { margin: 14px 0 0; font-size: 15px; line-height: 1.5; }
+.av-db-errors { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.av-db-last .av-db-why { padding-left: 20px; }
+.av-db-message { max-width: 560px; margin: 9vh auto 0; display: flex; flex-direction: column; gap: 12px; }
+.av-db-message h1 { margin: 0; font-size: 22px; font-weight: 650; }
+.av-db-message p { margin: 0; font-size: 15px; color: var(--av-muted); }
+.av-db-error-head strong { align-items: flex-start; line-height: 1.4; }
+.av-db-error-head strong .av-svg { margin-top: 2px; }
+.av-db-phase-bt:focus-visible { outline: 2px solid var(--av-focus); outline-offset: 2px; }
+.av-db-study .av-bt { white-space: nowrap; }
+
+/* ==========================================================================
+   Part 4. Read-only note blocks for the fallback renderer, from
+   design/src/notebook.css. lib/notebook.css loads before this file when it
+   exists and gives the same rules.
+   ========================================================================== */
+.av-nb-blocks { list-style: none; margin: 0; padding: 0; }
+.av-nb-block { position: relative; padding: 14px 0 16px; border-top: 1px solid var(--av-line); }
+.av-nb-block:first-child { border-top: 0; }
+.av-nb-meta { display: flex; align-items: center; gap: 6px; min-height: 26px; margin-bottom: 4px; min-width: 0; }
+.av-nb-scene { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--av-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.av-nb-scene::before { content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.av-nb-text { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.av-nb-text p { margin: 0 0 .45em; }
+.av-nb-text p:last-child, .av-nb-text ul:last-child { margin-bottom: 0; }
+.av-nb-text ul { margin: 0 0 .45em; padding-left: 1.15em; list-style: disc; }
+.av-nb-text li { margin: .1em 0; }
+.av-nb-text li::marker { color: var(--av-muted); }
+.av-nb-text strong { font-weight: 650; }
+.av-nb-text code { font-family: var(--av-mono); font-size: .86em; padding: 1px 5px; border-radius: 4px; background: var(--av-hover); }
+.av-nb-text math { font-size: 1.08em; }
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
+.av-nb-math { overflow-x: auto; padding: 4px 0 2px; }
+.av-nb-math math[display="block"] { display: inline math; math-style: normal; font-size: 20px; margin: 0; }
+.av-nb-math-src { font-family: var(--av-mono); font-size: 14px; overflow-wrap: anywhere; }
+.av-nb-fallback { font-family: var(--av-mono); font-size: 14px; color: var(--av-red); padding: 4px 0; overflow-wrap: anywhere; }
+.av-nb-frame { position: relative; border: 1px solid var(--av-line); border-radius: var(--av-radius-control); background: var(--av-paper); overflow: hidden; }
+.av-nb-svg { display: block; width: 100%; height: auto; }
+.av-nb-grid-dot { fill: var(--av-line-strong); opacity: .55; }
+.av-nb-node rect { fill: color-mix(in srgb, var(--av-nb-color) 7%, var(--av-paper)); stroke: var(--av-nb-color); stroke-width: 1.5; }
+.av-nb-node.av-nb-plain rect { fill: none; stroke: none; }
+.av-nb-node text { fill: var(--av-ink); font-family: var(--av-sans); font-size: 15px; font-weight: 600; }
+.av-nb-node .av-nb-sub { fill: var(--av-muted); font-family: var(--av-mono); font-size: 12.5px; font-weight: 500; }
+.av-nb-edge path { fill: none; stroke: var(--av-muted); stroke-width: 1.5; }
+.av-nb-edge-label { fill: var(--av-muted); font-family: var(--av-mono); font-size: 12px; }
+.av-nb-edge-plate { fill: var(--av-paper); }
+.av-nb-stroke { fill: none; stroke-linecap: round; stroke-linejoin: round; }

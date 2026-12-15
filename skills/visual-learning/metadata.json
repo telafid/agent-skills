@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "tenlisboa",
+  "date": "December 2026",
+  "abstract": "Teach STEM topics as interactive videos. The agent asks for the learner's goal, writes a plan in phases and builds one phase at a time as a single offline HTML page. Each scene asks for a prediction before it shows the answer, and every number comes from a checked source. A notebook in the page keeps the learner's text, LaTeX and diagrams per study and phase, and a local dashboard shows the progress, the answers and the notes. Learner-facing text follows the learner's language.",
+  "references": [
+    "https://katex.org",
+    "https://www.asd-ste100.org"
+  ]
+}

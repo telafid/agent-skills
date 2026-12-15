@@ -1,6 +1,6 @@
 # Agent Skills
 
-A collection of 15 skills for software design and startup work. Ask your coding agent to compare ways to refactor a checkout flow, prepare your next customer interview, or price a product for its first buyers.
+A collection of 16 skills for software design, startup work and learning. Ask your coding agent to compare ways to refactor a checkout flow, prepare your next customer interview, or price a product for its first buyers.
 
 ![An open index-card box with cards for a code diagram and a pricing grid.](assets/field-notes.webp)
 
@@ -63,6 +63,14 @@ The founder skills share decisions through Markdown files in your project’s `f
 
 In the test project, the pricing file already listed Solo at **$37** and Team at **$89** per studio per month. The landing-page skill used both prices and updated the recorded pilot count from 12 to 18. A later status check surfaced the missing supplier price sheet and reported that the pricing decision was 61 days old. [Landing-page evaluation](evals/landing-page/results.md) · [Status evaluation](evals/status/results.md)
 
+## Learn a technical topic
+
+**visual-learning** teaches a STEM topic as a set of interactive videos. Tell your agent what you want to learn. It asks for your goal, writes a plan in phases and builds one phase at a time as an offline HTML page. Each scene asks for your prediction before it shows the answer, and every number comes from a checked source.
+
+> I want to learn how LLM inference gets faster. I want to implement it myself.
+
+A notebook in each phase keeps your text, LaTeX and diagrams for that study and phase. Run `python3 scripts/serve.py --open` from the skill folder to see your studies, progress, answers and notes in a local dashboard. The pages follow your language. [Open the skill](skills/visual-learning/SKILL.md) · [Evaluation](evals/visual-learning/results.md)
+
 ## Contributing
 
 Each skill lives in `skills/<name>/`. Its evaluation lives in `evals/<name>/`, where you can compare runs with and without the skill. See the [contributor guide](AGENTS.md) for the file layout and test procedure.
@@ -75,6 +83,8 @@ npx skills add . --list
 ## Credits and license
 
 The founder skills adapt workflows by Emotix. Each includes the upstream MIT license and links to the source revision. [Claude Skills for Founders](https://github.com/emotixco/claude-skills-founder)
+
+The visual-learning skill includes KaTeX 0.19.1 for math, unchanged and with its MIT license. [KaTeX](https://katex.org)
 
 The design-pattern references use original examples and follow Alexander Shvets’s pattern catalog. [Refactoring Guru](https://refactoring.guru/design-patterns) · [Content usage policy](https://refactoring.guru/content-usage-policy)
 
