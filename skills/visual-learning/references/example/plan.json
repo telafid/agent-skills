@@ -1,0 +1,281 @@
+{
+  "id": "inferencia-llm",
+  "topic": "Otimização de inferência de modelos de linguagem",
+  "learner_request": "Quero aprender sobre otimização de inferência de modelos de linguagem",
+  "created": "2026-12-15",
+  "language": "pt-BR",
+  "profile": {
+    "area": "engenharia",
+    "goal": "Implementar por dentro",
+    "inferred_depth": "O termo 'inferência de modelos de linguagem' é específico. O aluno sabe que treino e inferência são fases diferentes. A fase 1 não explica o que é um LLM.",
+    "diagnosis": {
+      "prefill_vs_decode": "Intuição vaga",
+      "kv_cache_quantization_batching_speculative": "Conhece um ou dois",
+      "math": "Até o fundo"
+    },
+    "method": [
+      "Começar pela aplicação, no nível mais abstrato, com problema real, e aprofundar a cada fase.",
+      "Cada fase tem uma verificação de conhecimento, no ritmo do aluno.",
+      "Cada fase é um vídeo interativo: uma cena por vez, avanço controlado pelo aluno, uma interação por cena."
+    ]
+  },
+  "terms": [
+    {
+      "preferred": "contas",
+      "forbidden": [
+        "operações",
+        "FLOPs"
+      ]
+    },
+    {
+      "preferred": "passagem pelo modelo",
+      "forbidden": [
+        "passo de decode",
+        "cada passo",
+        "por passo"
+      ]
+    },
+    {
+      "preferred": "banda da memória",
+      "forbidden": [
+        "largura de banda"
+      ]
+    },
+    {
+      "preferred": "velocidade de cálculo",
+      "forbidden": [
+        "pico",
+        "poder de cálculo"
+      ]
+    },
+    {
+      "preferred": "pesos",
+      "forbidden": [
+        "parâmetros treinados"
+      ]
+    }
+  ],
+  "thread": "Cada fase ataca o gargalo que a fase anterior deixou.",
+  "phases": [
+    {
+      "number": 1,
+      "title": "O gargalo",
+      "status": "ready",
+      "folder": "phases/phase-1",
+      "hook": "Uma GPU de 989 TFLOPS gera cerca de 150 tokens/s num modelo de 8B. A conta do cálculo diz 60.000. Onde foi o tempo?",
+      "concepts": [
+        "Um token pede uma passagem pelo modelo inteiro.",
+        "Em cada passagem, a GPU lê todos os pesos e faz 2 contas por peso.",
+        "O token leva o tempo da mais lenta das duas: ler os pesos ou fazer as contas.",
+        "Em batch 1, a leitura leva 4,79 ms e as contas levam 16,2 µs.",
+        "Ler menos bytes (INT4) muda o teto, dobrar a velocidade de cálculo não muda.",
+        "O batch reusa a leitura até a virada.",
+        "Intensidade aritmética e a virada da GPU (velocidade de cálculo ÷ banda da memória)."
+      ],
+      "check": "Achar a virada da A100 (312 TFLOPS, 2.039 GB/s), caso que a fase não mostra.",
+      "sources": [
+        {
+          "title": "NVIDIA H100 Tensor Core GPU",
+          "url": "https://www.nvidia.com/en-us/data-center/h100/"
+        },
+        {
+          "title": "NVIDIA A100 Tensor Core GPU, datasheet",
+          "url": "https://www.nvidia.com/en-us/data-center/a100/"
+        },
+        {
+          "title": "Meta-Llama-3-8B, config.json (espelho NousResearch)",
+          "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/blob/main/config.json"
+        },
+        {
+          "title": "kipp.ly, Transformer Inference Arithmetic",
+          "url": "https://kipp.ly/transformer-inference-arithmetic/"
+        },
+        {
+          "title": "Databricks, LLM Inference Performance Engineering: Best Practices",
+          "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices"
+        },
+        {
+          "title": "Williams, Waterman e Patterson, Roofline (UCB/EECS-2008-134)",
+          "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html"
+        }
+      ],
+      "learner_errors": [],
+      "page": "dist/phase-1.html",
+      "language": "pt-BR"
+    },
+    {
+      "number": 2,
+      "title": "Prefill, decode e roofline",
+      "status": "planned",
+      "hook": "Por que o primeiro token custa diferente dos outros?",
+      "concepts": [
+        "Prefill e decode: a mesma leitura dos pesos, contas diferentes.",
+        "TTFT (tempo até o primeiro token) e TPOT (tempo por token de saída).",
+        "Roofline completo: teto de memória, teto de cálculo e a virada.",
+        "Chunked prefill: dividir o prompt para não travar o decode de outras requisições."
+      ],
+      "check": "Prever o TTFT de um prompt de tamanho novo e dizer de que lado da virada ele fica.",
+      "sources": [
+        {
+          "title": "Databricks, LLM Inference Performance Engineering: Best Practices",
+          "url": "https://www.databricks.com/blog/llm-inference-performance-engineering-best-practices"
+        },
+        {
+          "title": "Williams, Waterman e Patterson, Roofline (UCB/EECS-2008-134)",
+          "url": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html"
+        },
+        {
+          "title": "Agrawal et al., SARATHI: chunked prefills (arXiv 2308.16369)",
+          "url": "https://arxiv.org/abs/2308.16369"
+        }
+      ],
+      "learner_errors": [
+        {
+          "date": "2026-12-15",
+          "learner_answer": "Custo porque é quando a leitura dos pesos do modelo acontece",
+          "why_wrong": "A GPU lê os 16 GB de pesos em toda passagem, e não só no primeiro token. No prefill, a mesma leitura serve todos os tokens do prompt, então as contas limitam: um prompt de 2.000 tokens pede cerca de 32 trilhões de contas, ou cerca de 32 ms na H100, contra 4,79 ms de leitura.",
+          "instruction": "Abrir a fase 2 com uma previsão em que essa resposta parece certa. Depois, uma cena que mostra a leitura repetida em cada passagem, no prefill e no decode."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "KV cache",
+      "status": "planned",
+      "hook": "Sem cache, o token 500 refaz a atenção dos 499 anteriores. Com cache, a memória cresce com o contexto.",
+      "concepts": [
+        "Atenção: cada token novo compara a sua consulta com as chaves de todos os anteriores.",
+        "KV cache: guardar chaves e valores em vez de recalcular.",
+        "Tamanho do cache: 2 × camadas × kv heads × dimensão da head × bytes × tokens.",
+        "GQA: 8 kv heads em vez de 32 reduz o cache 4× no Llama 3 8B."
+      ],
+      "check": "Implementar o KV cache num decoder de brinquedo em numpy e conferir que a saída não muda.",
+      "sources": [
+        {
+          "title": "kipp.ly, Transformer Inference Arithmetic",
+          "url": "https://kipp.ly/transformer-inference-arithmetic/"
+        },
+        {
+          "title": "Ainslie et al., GQA (arXiv 2305.13245)",
+          "url": "https://arxiv.org/abs/2305.13245"
+        }
+      ],
+      "learner_errors": []
+    },
+    {
+      "number": 4,
+      "title": "Batching contínuo e PagedAttention",
+      "status": "planned",
+      "hook": "Requisições terminam em tempos diferentes, e a memória do cache fragmenta.",
+      "concepts": [
+        "Batching estático contra batching contínuo.",
+        "Fragmentação do KV cache.",
+        "PagedAttention: blocos de cache como páginas de memória virtual."
+      ],
+      "check": "Simular uma fila de requisições e medir tokens/s com batching estático e contínuo.",
+      "sources": [
+        {
+          "title": "Kwon et al., PagedAttention / vLLM (arXiv 2309.06180)",
+          "url": "https://arxiv.org/abs/2309.06180"
+        },
+        {
+          "title": "Yu et al., Orca: iteration-level scheduling (OSDI 2022)",
+          "url": "https://www.usenix.org/conference/osdi22/presentation/yu"
+        }
+      ],
+      "learner_errors": []
+    },
+    {
+      "number": 5,
+      "title": "Quantização",
+      "status": "planned",
+      "hook": "INT4 lê 4 vezes menos bytes. Por que o ganho medido é menor, e o que se perde?",
+      "concepts": [
+        "Escala e ponto zero, por tensor e por grupo.",
+        "Quantizar só os pesos contra pesos e ativações.",
+        "Custo de desquantizar dentro do kernel.",
+        "Perda de qualidade medida em perplexidade."
+      ],
+      "check": "Quantizar uma matriz em INT4 por grupo em numpy e medir o erro.",
+      "sources": [
+        {
+          "title": "Frantar et al., GPTQ (arXiv 2210.17323)",
+          "url": "https://arxiv.org/abs/2210.17323"
+        },
+        {
+          "title": "Lin et al., AWQ (arXiv 2306.00978)",
+          "url": "https://arxiv.org/abs/2306.00978"
+        }
+      ],
+      "learner_errors": []
+    },
+    {
+      "number": 6,
+      "title": "Speculative decoding",
+      "status": "planned",
+      "hook": "Um modelo pequeno propõe k tokens e o grande confere todos numa passagem.",
+      "concepts": [
+        "Conferir k tokens custa quase uma passagem, porque a leitura dos pesos domina.",
+        "Taxa de aceitação e ganho esperado.",
+        "Amostragem por rejeição que preserva a distribuição do modelo grande."
+      ],
+      "check": "Calcular o ganho esperado para uma taxa de aceitação e um k dados.",
+      "sources": [
+        {
+          "title": "Leviathan et al., Fast Inference from Transformers via Speculative Decoding (arXiv 2211.17192)",
+          "url": "https://arxiv.org/abs/2211.17192"
+        },
+        {
+          "title": "Chen et al., Accelerating LLM Decoding with Speculative Sampling (arXiv 2302.01318)",
+          "url": "https://arxiv.org/abs/2302.01318"
+        }
+      ],
+      "learner_errors": []
+    },
+    {
+      "number": 7,
+      "title": "FlashAttention",
+      "status": "planned",
+      "hook": "A atenção escreve uma matriz N×N na memória da GPU e lê de volta. Dá para nunca escrever essa matriz.",
+      "concepts": [
+        "Hierarquia de memória da GPU: HBM e SRAM.",
+        "Tiling e softmax online.",
+        "Bytes movidos contra contas feitas na atenção."
+      ],
+      "check": "Implementar o softmax online em blocos em numpy e conferir com o softmax direto.",
+      "sources": [
+        {
+          "title": "Dao et al., FlashAttention (arXiv 2205.14135)",
+          "url": "https://arxiv.org/abs/2205.14135"
+        },
+        {
+          "title": "Dao, FlashAttention-2 (arXiv 2307.08691)",
+          "url": "https://arxiv.org/abs/2307.08691"
+        }
+      ],
+      "learner_errors": []
+    },
+    {
+      "number": 8,
+      "title": "Motor próprio",
+      "status": "planned",
+      "hook": "Um motor mínimo de inferência, com cada técnica medida isolada.",
+      "concepts": [
+        "Juntar KV cache, batching contínuo, quantização e speculative decoding num motor só.",
+        "Medir cada técnica isolada contra a linha de base."
+      ],
+      "check": "Tabela de tokens/s e TTFT do motor, uma linha por técnica.",
+      "sources": [
+        {
+          "title": "vLLM, código-fonte",
+          "url": "https://github.com/vllm-project/vllm"
+        },
+        {
+          "title": "nano-vllm, código-fonte",
+          "url": "https://github.com/GeeeekExplorer/nano-vllm"
+        }
+      ],
+      "learner_errors": []
+    }
+  ]
+}

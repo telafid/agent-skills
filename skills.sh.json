@@ -25,6 +25,11 @@
         "metrics-dashboard",
         "status"
       ]
+    },
+    {
+      "title": "Learning",
+      "description": "Skills that teach a technical topic with interactive pages and the learner in the loop.",
+      "skills": ["visual-learning"]
     }
   ]
 }
