@@ -91,6 +91,16 @@ An inverted condition made the page say that a 16 GB model did not fit in an 80 
 
 Prefer the question to the explanation. A scene shows one piece and lets the learner make the conclusion. The lead text gives the numbers, not the answer.
 
+### 3.9 Reference without a name
+
+> "Tá bem confuso ali já a primeira pergunta, as duas o que?" (learner, 17/12/2026) ("The first question there is already quite confusing, both of what?")
+
+The first scene said "as duas partes" ("the two parts") and offered the option "As duas levam o mesmo tempo" ("Both take the same time"), but never named the two things.
+
+- The title of a comparison names the things that it compares. The lead says what each one is, in the order in which they happen.
+- Each option is clear when the learner reads it alone. Do not write only "as duas", "os dois", "both" or "the first one" in an option. Repeat the names.
+- The first scene assumes no vocabulary of the phase.
+
 ## 4. Engine and data
 
 - The phase is data: constants, derived calculations, texts and scenes. The engine and the components in `lib/` know nothing about the topic.
