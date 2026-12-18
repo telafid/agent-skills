@@ -80,40 +80,29 @@ math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; 
 .av-nb-error-msg code { font-family: var(--av-mono); font-size: 12px; }
 .av-nb-fallback { font-family: var(--av-mono); font-size: 14px; color: var(--av-red); padding: 4px 0; overflow-wrap: anywhere; }
 
-/* Canvas block (SVG, viewBox in canvas units) */
-.av-nb-canvas { display: flex; flex-direction: column; gap: 8px; }
-.av-nb-tools { display: flex; align-items: center; gap: 2px; }
-.av-nb-tools .av-nb-icon-bt { width: 32px; height: 32px; }
-.av-nb-tools-sep { width: 1px; height: 20px; background: var(--av-line); margin: 0 6px; }
-.av-nb-tools-end { margin-left: auto; display: flex; gap: 2px; }
-.av-nb-swatch { width: 14px; height: 14px; border-radius: 50%; background: var(--av-nb-swatch); box-shadow: 0 0 0 1.5px var(--av-bg), 0 0 0 2.5px var(--av-nb-swatch); }
-.av-nb-colors { position: absolute; z-index: 3; display: flex; gap: 4px; padding: 6px; background: var(--av-paper); border: 1px solid var(--av-line-strong); border-radius: var(--av-radius-control); box-shadow: var(--av-shadow-float); }
-.av-nb-colors button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
-.av-nb-colors button:hover { background: var(--av-hover); }
-.av-nb-colors button[aria-pressed="true"] { background: var(--av-hover); box-shadow: inset 0 0 0 1px var(--av-line-strong); }
-.av-nb-frame { position: relative; border: 1px solid var(--av-line); border-radius: var(--av-radius-control); background: var(--av-paper); overflow: hidden; }
-.av-nb-active .av-nb-frame { border-color: var(--av-line-strong); }
-.av-nb-svg { display: block; width: 100%; height: auto; touch-action: pan-y; user-select: none; }
-.av-nb-canvas[data-tool="box"] .av-nb-svg, .av-nb-canvas[data-tool="arrow"] .av-nb-svg { cursor: crosshair; touch-action: none; }
-.av-nb-canvas[data-tool="pen"] .av-nb-svg, .av-nb-canvas[data-tool="eraser"] .av-nb-svg { cursor: crosshair; touch-action: none; }
-.av-nb-grid-dot { fill: var(--av-line-strong); opacity: .55; }
-.av-nb-node rect { fill: color-mix(in srgb, var(--av-nb-color) 7%, var(--av-paper)); stroke: var(--av-nb-color); stroke-width: 1.5; }
-.av-nb-node text { fill: var(--av-ink); font-family: var(--av-sans); font-size: 15px; font-weight: 600; }
-.av-nb-node .av-nb-sub { fill: var(--av-muted); font-family: var(--av-mono); font-size: 12.5px; font-weight: 500; }
-.av-nb-node { touch-action: none; cursor: grab; }
-.av-nb-node:focus { outline: none; }
-.av-nb-sel { display: none; }
-.av-nb-node:focus-visible .av-nb-sel, .av-nb-node.av-nb-selected .av-nb-sel { display: inline; }
-.av-nb-node .av-nb-sel-box { fill: none; stroke: var(--av-focus); stroke-width: 1.25; stroke-dasharray: 4 3; }
-.av-nb-node .av-nb-handle { fill: var(--av-paper); stroke: var(--av-focus); stroke-width: 1.25; }
-.av-nb-target rect { stroke-width: 2.5; }
-.av-nb-edge path { fill: none; stroke: var(--av-muted); stroke-width: 1.5; }
-.av-nb-edge-label { fill: var(--av-muted); font-family: var(--av-mono); font-size: 12px; }
-.av-nb-edge-plate { fill: var(--av-paper); }
-.av-nb-ghost path { fill: none; stroke: var(--av-focus); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.av-nb-ghost circle { fill: var(--av-focus); }
-.av-nb-stroke { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.av-nb-frame-foot { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: var(--av-muted); font-family: var(--av-mono); pointer-events: none; }
+/* Drawing block: a preview (Excalidraw SVG) that opens the editor */
+.av-nb-canvas { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: zoom-in; }
+.av-nb-frame { position: relative; min-height: 64px; padding: 10px; border: 1px solid var(--av-line); border-radius: var(--av-radius-control); background: var(--av-paper); overflow: hidden; }
+.av-nb-active .av-nb-frame, .av-nb-canvas:hover .av-nb-frame { border-color: var(--av-line-strong); }
+.av-nb-svg { display: block; width: 100%; height: auto; max-height: 360px; margin: 0 auto; user-select: none; }
+.av-nb-canvas-open { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 26px; color: var(--av-muted); background: var(--av-paper); border: 1px solid var(--av-line); border-radius: 50%; opacity: 0; transition: opacity var(--av-duration) var(--av-ease-out); }
+.av-nb-canvas-open .av-svg { width: 13px; height: 13px; }
+.av-nb-canvas:hover .av-nb-canvas-open, .av-nb-canvas:focus-visible .av-nb-canvas-open { opacity: 1; }
+@media (hover: none) { .av-nb-canvas-open { opacity: .85; } }
+.av-nb-xd-error { margin: 0; padding: 12px; font-size: 13px; color: var(--av-red); }
+
+/* Drawing editor: Excalidraw over the whole page */
+.av-nb-overlay { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--av-bg); }
+.av-nb-xd-bar { display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 18px; border-bottom: 1px solid var(--av-line); }
+.av-nb-xd-bar strong { font-size: 15px; }
+.av-nb-xd-hint { flex: 1; min-width: 0; font-size: 12.5px; color: var(--av-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av-nb-xd-done { gap: 6px; }
+.av-nb-xd { position: relative; flex: 1 1 auto; min-height: 0; }
+.av-nb-xd .excalidraw { --ui-font: var(--av-sans); }
+/* The library sidebar loads items from the web: not offered. */
+.av-nb-xd .sidebar-trigger, .av-nb-xd .default-sidebar-trigger { display: none !important; }
+html.av-nb-xd-open, html.av-nb-xd-open body { overflow: hidden; }
+@media (max-width: 640px) { .av-nb-xd-hint { display: none; } .av-nb-xd-bar { justify-content: space-between; } }
 
 /* Deleted block: one line with undo, no modal */
 .av-nb-undo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px dashed var(--av-line-strong); border-radius: var(--av-radius-control); font-size: 13px; color: var(--av-muted); }
@@ -180,44 +169,10 @@ math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; 
 /* Focusable block content */
 .av-nb-text[tabindex], .av-nb-math[tabindex], .av-nb-fallback[tabindex] { cursor: text; border-radius: 4px; }
 .av-nb-text:focus-visible, .av-nb-math:focus-visible, .av-nb-fallback:focus-visible, .av-nb-canvas:focus-visible { outline: 2px solid var(--av-focus); outline-offset: 4px; }
-.av-nb-canvas:focus { outline: none; }
 .av-nb-math-edit .av-nb-math:empty { display: none; }
 .av-nb-help { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .av-nb-math math { max-width: 100%; }
 .av-nb-math { overflow-y: hidden; }
-
-/* Canvas toolbar: ten buttons must fit in the docked panel (about 300 px) */
-.av-nb-tools { flex-wrap: wrap; gap: 1px; }
-.av-nb-tools .av-nb-icon-bt { width: 27px; height: 30px; }
-.av-nb-tools .av-svg { width: 16px; height: 16px; }
-.av-nb-tools-sep { margin: 0 3px; }
-.av-nb-canvas { position: relative; }
-.av-nb-canvas[data-tool="label"] .av-nb-svg { cursor: text; touch-action: none; }
-.av-nb-canvas[data-tool="eraser"] .av-nb-svg { cursor: cell; }
-.av-nb-colors { top: 34px; right: 0; }
-
-/* Canvas items */
-.av-nb-node.av-nb-plain rect.av-nb-node-box { fill: transparent; stroke: none; }
-.av-nb-node.av-nb-plain text { fill: var(--av-nb-color); font-weight: 600; }
-.av-nb-node.av-nb-plain .av-nb-sub { fill: var(--av-muted); }
-.av-nb-node.av-nb-plain.av-nb-target rect.av-nb-node-box { stroke: var(--av-focus); stroke-width: 1; stroke-dasharray: 3 3; }
-.av-nb-ro .av-nb-node { cursor: default; }
-.av-nb-canvas[data-tool="arrow"] .av-nb-node, .av-nb-canvas[data-tool="eraser"] .av-nb-node { cursor: inherit; }
-.av-nb-canvas[data-tool="box"] .av-nb-node, .av-nb-canvas[data-tool="label"] .av-nb-node, .av-nb-canvas[data-tool="pen"] .av-nb-node { cursor: inherit; }
-.av-nb-edge-hit { fill: none; stroke: transparent; stroke-width: 12; }
-.av-nb-edge.av-nb-selected path.av-nb-edge-line { stroke: var(--av-focus); stroke-width: 2; }
-.av-nb-live { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.av-nb-draft rect { fill: none; stroke: var(--av-focus); stroke-width: 1.25; stroke-dasharray: 4 3; }
-
-/* Label editor over the drawing */
-.av-nb-label-editor { position: absolute; z-index: 2; margin: 0; padding: 2px 4px; min-width: 60px; font-family: var(--av-sans); font-weight: 600; line-height: 1.25; color: var(--av-ink); background: var(--av-paper); border: 1px solid var(--av-focus); border-radius: 4px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--av-focus) 22%, transparent); resize: none; overflow: hidden; outline: none; }
-
-/* Expanded canvas: the same block over the page */
-.av-nb-canvas.av-nb-expanded { position: fixed; z-index: 40; inset: 24px; padding: 12px; background: var(--av-bg); border: 1px solid var(--av-line-strong); border-radius: var(--av-radius); box-shadow: 0 0 0 100vmax var(--av-scrim), var(--av-shadow-float); }
-.av-nb-canvas.av-nb-expanded .av-nb-frame { flex: 1 1 auto; min-height: 0; display: flex; }
-.av-nb-canvas.av-nb-expanded .av-nb-frame { align-items: center; justify-content: center; }
-.av-nb-canvas.av-nb-expanded .av-nb-svg { width: 100%; height: 100%; margin: auto; }
-@media (max-width: 640px) { .av-nb-canvas.av-nb-expanded { inset: 8px; padding: 8px; } }
 
 /* Hidden file input of "Import notes" */
 .av-nb-file input[type=file] { display: none; }
@@ -228,12 +183,9 @@ math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; 
 .av-nb-status.av-nb-status-file[data-save="saved_local"] { color: var(--av-muted); }
 
 /* Read-only view (dashboard): same blocks, no actions, the drawing at 1.25 px per unit at most */
+.av-nb-ro .av-nb-canvas { cursor: default; }
 .av-nb-ro { color: var(--av-ink); font-size: 15px; }
 .av-nb-ro .av-nb-block:first-child { padding-top: 0; }
 .av-nb-ro .av-nb-frame { max-width: 100%; }
 .av-nb-ro .av-nb-svg { touch-action: auto; }
 
-/* Narrow sheet: the panel border sits on the sheet itself */
-@media (max-width: 640px) {
-  .av-nb-tools .av-nb-icon-bt { width: 32px; height: 32px; }
-}

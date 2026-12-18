@@ -83,7 +83,7 @@ await cdp('Runtime.enable');
 async function open() { const p = waitFor('Page.loadEventFired'); await cdp('Page.navigate', { url }); await p; await sleep(250); }
 async function key(k) {
   const map = { ArrowRight: [39, 'ArrowRight'], ArrowLeft: [37, 'ArrowLeft'], ' ': [32, 'Space'], End: [35, 'End'], Home: [36, 'Home'], r: [82, 'KeyR'], p: [80, 'KeyP'],
-    n: [78, 'KeyN'], Escape: [27, 'Escape'], Enter: [13, 'Enter'] };
+    n: [78, 'KeyN'], Escape: [27, 'Escape'], Enter: [13, 'Enter'], a: [65, 'KeyA'], v: [86, 'KeyV'] };
   const [vk, code] = map[k];
   const text = k.length === 1 ? k : (k === 'Enter' ? '\r' : undefined);
   await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, windowsVirtualKeyCode: vk, text });
@@ -212,23 +212,34 @@ async function interact(theme, width) {
 // ---------- Notebook ----------
 const nbOpen = () => js(`document.querySelector('.av-nb') ? document.querySelector('.av-nb').dataset.open === 'true' : null`);
 const nbNote = () => js(`JSON.parse(localStorage.getItem('visual-learning:notes:' + window.PHASE.id) || 'null')`);
-// Canvas units to screen pixels of the active drawing.
-async function unitsToScreen(u) {
-  return js(`(() => { const svg = document.querySelector('.av-nb-block.av-nb-active .av-nb-svg'); const m = svg.getScreenCTM(); return [${u[0]} * m.a + m.e, ${u[1]} * m.d + m.f]; })()`);
+// A drag on the drawing editor, with pointer events sent in the page. With the mouse events of the
+// DevTools protocol, headless Chrome draws the arrow but Excalidraw does not bind it to the boxes.
+// Pointer events from the page bind it, like a real mouse (checked by hand in the app, 18/12/2026).
+async function drag(a, b) {
+  await js(`(async () => {
+    const c = [...document.querySelectorAll('.av-nb-overlay canvas')].pop();
+    const ev = (t, x, y, buttons) => c.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, buttons, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true, bubbles: true, cancelable: true }));
+    const sl = (ms) => new Promise((r) => setTimeout(r, ms));
+    const a = ${JSON.stringify(a)}; const b = ${JSON.stringify(b)};
+    ev('pointermove', a[0], a[1], 0); await sl(100); ev('pointerdown', a[0], a[1], 1);
+    for (let k = 1; k <= 16; k++) { ev('pointermove', a[0] + (b[0] - a[0]) * k / 16, a[1] + (b[1] - a[1]) * k / 16, 1); await sl(16); }
+    await sl(100);
+    ev('pointerup', b[0], b[1], 0);
+    window.dispatchEvent(new PointerEvent('pointerup', { clientX: b[0], clientY: b[1], pointerId: 1, bubbles: true }));
+    await sl(250);
+  })()`);
 }
-async function mouse(type, xy, buttons) {
-  await cdp('Input.dispatchMouseEvent', { type, x: xy[0], y: xy[1], button: type === 'mouseMoved' ? 'none' : 'left', buttons, clickCount: 1 });
+// Types text key by key, like a keyboard (Excalidraw reads keydown and input).
+async function typeKeys(text) {
+  for (const ch of text) {
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch });
+  }
+  await sleep(120);
 }
-async function drag(fromU, toU) {
-  const a = await unitsToScreen(fromU);
-  const b = await unitsToScreen(toU);
-  await mouse('mouseMoved', a, 0);
-  await mouse('mousePressed', a, 1);
-  for (let k = 1; k <= 6; k++) { await mouse('mouseMoved', [a[0] + (b[0] - a[0]) * k / 6, a[1] + (b[1] - a[1]) * k / 6], 1); await sleep(20); }
-  await mouse('mouseReleased', b, 0);
-  await sleep(150);
-}
-async function tap(u) { await drag(u, u); }
+// The Excalidraw elements of the open drawing editor.
+const xdElements = () => js(`(() => { const o = document.querySelector('.av-nb-overlay'); const api = o && o.excalidrawAPI && o.excalidrawAPI(); return api ? JSON.parse(JSON.stringify(api.getSceneElements())) : null; })()`);
+const xdWait = async () => { for (let k = 0; k < 40 && !(await js(`!!(document.querySelector('.av-nb-overlay') && document.querySelector('.av-nb-overlay').excalidrawAPI && document.querySelector('.av-nb-overlay').excalidrawAPI())`)); k++) await sleep(100); await sleep(300); };
 
 // Import in file mode: append after the existing blocks, ask before a file of another study or phase, offer undo.
 const importDir = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'vl-import-'));
@@ -306,28 +317,61 @@ async function notebookCheck(theme, width, folder) {
   await key('Escape'); await sleep(150);
   ok(preview && await js(`!!document.querySelector('.av-nb-block[data-type="math"] .av-nb-math math mfrac')`), 'formula rendered as MathML');
 
-  // An empty drawing goes away when the learner leaves it, like an empty text or formula.
-  await click('.av-nb [data-add="canvas"]'); await sleep(150);
-  const hadCanvas = await js(`!!document.querySelector('.av-nb-block[data-type="canvas"]')`);
-  await focus('.av-nb [data-add="math"]'); await sleep(300);
-  ok(hadCanvas && await js(`!document.querySelector('.av-nb-block[data-type="canvas"]') && !JSON.parse(localStorage.getItem('visual-learning:notes:' + window.PHASE.id)).blocks.some((b) => b.type === 'canvas')`), 'an empty drawing goes away when the learner leaves it');
-  await click('.av-nb [data-add="canvas"]'); await sleep(150);
-  await tap([70, 50]);
-  await cdp('Input.insertText', { text: 'Pesos' }); await key('Enter');
-  await tap([230, 150]);
-  await cdp('Input.insertText', { text: 'GPU' }); await key('Enter');
-  await click('.av-nb-block.av-nb-active .av-nb-tools [data-tool="arrow"]');
-  await drag([70, 50], [230, 150]);
-  await cdp('Input.insertText', { text: 'lê' }); await key('Enter');
-  await sleep(1300);
+  // Drawing: the Excalidraw editor opens over the page. An empty drawing goes away when it closes.
+  await click('.av-nb [data-add="canvas"]'); await xdWait();
+  const opened = await js(`!!document.querySelector('.av-nb-overlay .excalidraw') && document.querySelector('.av-shell').inert === true`);
+  await click('.av-nb-xd-done'); await sleep(400);
+  ok(opened && await js(`!document.querySelector('.av-nb-overlay') && !document.querySelector('.av-nb-block[data-type="canvas"]') && !(JSON.parse(localStorage.getItem('visual-learning:notes:' + window.PHASE.id)) || { blocks: [] }).blocks.some((b) => b.type === 'canvas')`),
+    'the drawing editor opens over the page, and an empty drawing goes away when it closes');
+  await click('.av-nb [data-add="canvas"]'); await xdWait();
+  const [W, H] = await js(`[innerWidth, innerHeight]`);
+  // Right of the properties panel that Excalidraw shows on the left of a wide screen.
+  const box1 = [[W * 0.3, H * 0.42], [W * 0.5, H * 0.52]];
+  const box2 = [[W * 0.68, H * 0.42], [W * 0.9, H * 0.52]];
+  const mid = (bx) => [(bx[0][0] + bx[1][0]) / 2, (bx[0][1] + bx[1][1]) / 2];
+  // The editor opens with the box tool. Enter writes in the selected box. Escape ends the text.
+  const startTool = await js(`document.querySelector('.av-nb-overlay').excalidrawAPI().getAppState().activeTool.type`);
+  ok(startTool === 'rectangle', 'a new drawing opens with the box tool');
+  // With nothing selected, so the keys cannot move a shape. P picks the pen tool in Excalidraw, R gives the box back.
+  const sceneBefore = await currentScene();
+  for (const k of ['ArrowRight', 'ArrowLeft', 'n', 'p']) await key(k);
+  ok((await currentScene()) === sceneBefore && await js(`!!document.querySelector('.av-nb-overlay')`), 'engine keys and N inert while the drawing editor is open');
+  await key('r');
+  await drag(box1[0], box1[1]);
+  await key('Enter'); await typeKeys('Pesos'); await key('Escape');
+  await key('r');
+  await drag(box2[0], box2[1]);
+  await key('Enter'); await typeKeys('GPU'); await key('Escape');
+  // An arrow from the middle of one box to the middle of the other binds to both (the boxes have a fill).
+  await key('a');
+  await drag(mid(box1), mid(box2));
+  let els = await xdElements();
+  const textOf = (all, shape) => { const t = all.find((e) => e.type === 'text' && e.containerId === shape.id); return t ? t.text : null; };
+  const rects = (els || []).filter((e) => e.type === 'rectangle');
+  const r1 = rects.find((r) => textOf(els, r) === 'Pesos');
+  const r2 = rects.find((r) => textOf(els, r) === 'GPU');
+  const arrow = (els || []).find((e) => e.type === 'arrow');
+  ok(!!(r1 && r2 && arrow && arrow.startBinding && arrow.endBinding && arrow.startBinding.elementId === r1.id && arrow.endBinding.elementId === r2.id),
+    'drew two boxes with text and one arrow bound to both' + (r1 && r2 && arrow && arrow.startBinding && arrow.endBinding ? '' : ' (' + (els || []).map((e) => e.type + (e.containerId ? '@' : '') + (e.text ? ':' + e.text : '') + (e.startBinding ? '<' : '') + (e.endBinding ? '>' : '')).join(' ') + ')'));
+  // Move the second box: the arrow follows it.
+  await key('Escape'); await key('v');
+  const endBefore = arrow ? arrow.x + arrow.points[arrow.points.length - 1][0] : 0;
+  const grab = [mid(box2)[0] + (box2[1][0] - box2[0][0]) * 0.3, mid(box2)[1] + (box2[1][1] - box2[0][1]) * 0.3];
+  await drag(grab, [grab[0], grab[1] + H * 0.15]);
+  els = await xdElements();
+  const moved = (els || []).find((e) => e.type === 'arrow');
+  const endAfter = moved ? [moved.x + moved.points[moved.points.length - 1][0], moved.y + moved.points[moved.points.length - 1][1]] : null;
+  ok(!!(moved && endAfter && moved.endBinding && endAfter[1] > (arrow ? arrow.y : 0) + 20), 'the arrow follows a moved box (end ' + Math.round(endBefore) + ' -> ' + (endAfter ? endAfter.map(Math.round).join(',') : '?') + ')');
+  // Escape first clears the selection, then closes the editor (P3).
+  await key('Escape'); await key('Escape'); await sleep(1300);
   let note = await nbNote();
   const cv = note && note.blocks.find((b) => b.type === 'canvas');
-  const n1 = cv && cv.data.nodes.find((n) => n.label === 'Pesos');
-  const n2 = cv && cv.data.nodes.find((n) => n.label === 'GPU');
-  ok(!!(n1 && n2 && cv.data.edges.length === 1 && cv.data.edges[0].from === n1.id && cv.data.edges[0].to === n2.id && cv.data.edges[0].label === 'lê'), 'drew two boxes and one arrow between them');
+  const saved = cv && Array.isArray(cv.data.elements) ? cv.data.elements : [];
+  ok(await js(`!document.querySelector('.av-nb-overlay') && document.querySelector('.av-shell').inert === false`) && saved.filter((e) => e.type === 'rectangle').length === 2 && saved.some((e) => e.type === 'arrow' && e.startBinding && e.endBinding),
+    'Escape closes the editor and the note keeps the boxes and the bound arrow');
+  ok(await js(`!!document.querySelector('.av-nb-block[data-type="canvas"] .av-nb-frame svg')`), 'the panel shows a preview of the drawing');
   ok(await js(`document.querySelector('.av-nb-status').dataset.save === 'saved_local'`), 'save state: saved on this device (file mode)');
-  ok(await js(`(() => { const g = document.querySelector('.av-nb-block[data-type="canvas"] .av-nb-node'); const sw = document.querySelector('.av-nb-swatch');
-    return !!g && !!sw && g.style.getPropertyValue('--av-nb-color') !== '' && sw.style.getPropertyValue('--av-nb-swatch') !== '' && !/--sw:|--c:/.test(document.querySelector('.av-nb').innerHTML); })()`), 'notebook custom properties have the --av- prefix');
+  ok(await js(`!/--sw:|--c:/.test(document.querySelector('.av-nb').innerHTML)`), 'notebook custom properties have the --av- prefix');
   await js(`document.activeElement && document.activeElement.blur()`); await sleep(200);
   writeFileSync(join(folder, 'nb-open.png'), Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   m = await measure();
@@ -352,7 +396,8 @@ async function notebookCheck(theme, width, folder) {
   await open(); await sleep(200);
   note = await nbNote();
   const types = note ? note.blocks.map((b) => b.type).join(',') : '';
-  ok((await nbOpen()) === true && types === 'text,math,canvas' && await js(`document.querySelectorAll('.av-nb-block[data-type="canvas"] .av-nb-node').length === 2 && document.querySelectorAll('.av-nb-block[data-type="canvas"] .av-nb-edge').length === 1 && !!document.querySelector('.av-nb-math math')`), 'after reload: open, blocks ' + types + ', drawing and formula back');
+  for (let k = 0; k < 30 && !(await js(`!!document.querySelector('.av-nb-block[data-type="canvas"] .av-nb-frame svg')`)); k++) await sleep(100);
+  ok((await nbOpen()) === true && types === 'text,math,canvas' && await js(`!!document.querySelector('.av-nb-block[data-type="canvas"] .av-nb-frame svg') && /Pesos/.test(document.querySelector('.av-nb-block[data-type="canvas"] .av-nb-canvas').getAttribute('aria-label')) && !!document.querySelector('.av-nb-math math')`), 'after reload: open, blocks ' + types + ', drawing and formula back');
   if (theme === 'light' && width === 1280) await importCheck(ok);
   // Collapse with N from the page.
   await js(`document.activeElement && document.activeElement.blur()`);

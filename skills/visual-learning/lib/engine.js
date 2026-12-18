@@ -56,13 +56,13 @@
       notebook: 'Caderno', notebook_open: 'Abrir o caderno', notebook_close: 'Fechar o caderno',
       add_text: 'Texto', add_math: 'Fórmula', add_canvas: 'Desenho', new_block: 'Novo bloco',
       delete_block: 'Apagar o bloco', move_up: 'Subir o bloco', move_down: 'Descer o bloco',
-      block_deleted: 'Bloco apagado.', undo: 'Desfazer', redo: 'Refazer', retry: 'Tentar de novo',
+      block_deleted: 'Bloco apagado.', undo: 'Desfazer', retry: 'Tentar de novo',
       saving: 'Salvando…', saved: 'Salvo', saved_local: 'Salvo só neste dispositivo',
       export_notes: 'Exportar notas', import_notes: 'Importar notas', import_failed: 'Este arquivo não tem notas do caderno.',
       notes_imported: 'Notas importadas.', import_other_phase: 'Este arquivo é do estudo "{study}", fase {phase}. Esta página é de outra fase. Importar as notas mesmo assim?',
-      tool_select: 'Selecionar', tool_box: 'Caixa', tool_arrow: 'Seta', tool_label: 'Texto solto', tool_pen: 'Caneta', tool_eraser: 'Borracha',
-      canvas_tools: 'Ferramentas do desenho', expand: 'Ampliar', color: 'Cor',
-      color_ink: 'Tinta', color_blue: 'Azul', color_orange: 'Laranja', color_green: 'Verde', color_violet: 'Violeta', color_gray: 'Cinza',
+      drawing_open: 'Abrir o desenho', drawing_done: 'Concluir',
+      drawing_hint: 'Ctrl e a roda do mouse mudam o zoom. Esc fecha o desenho.',
+      drawing_unavailable: 'O desenho não carregou. Recarregue a página.',
       notebook_empty: 'Nada escrito nesta fase ainda',
       notebook_empty_hint: 'Antes de responder, escreva o que você acha. O caderno guarda a cena em que você escreveu.',
       notebook_key_toggle: 'abre e fecha', notebook_key_back: 'volta para a cena',
@@ -79,13 +79,13 @@
       notebook: 'Notebook', notebook_open: 'Open the notebook', notebook_close: 'Close the notebook',
       add_text: 'Text', add_math: 'Formula', add_canvas: 'Drawing', new_block: 'New block',
       delete_block: 'Delete the block', move_up: 'Move the block up', move_down: 'Move the block down',
-      block_deleted: 'Block deleted.', undo: 'Undo', redo: 'Redo', retry: 'Try again',
+      block_deleted: 'Block deleted.', undo: 'Undo', retry: 'Try again',
       saving: 'Saving…', saved: 'Saved', saved_local: 'Saved on this device only',
       export_notes: 'Export notes', import_notes: 'Import notes', import_failed: 'This file has no notebook notes.',
       notes_imported: 'Notes imported.', import_other_phase: 'This file is from study "{study}", phase {phase}. This page is another phase. Import the notes anyway?',
-      tool_select: 'Select', tool_box: 'Box', tool_arrow: 'Arrow', tool_label: 'Free text', tool_pen: 'Pen', tool_eraser: 'Eraser',
-      canvas_tools: 'Drawing tools', expand: 'Expand', color: 'Color',
-      color_ink: 'Ink', color_blue: 'Blue', color_orange: 'Orange', color_green: 'Green', color_violet: 'Violet', color_gray: 'Gray',
+      drawing_open: 'Open the drawing', drawing_done: 'Done',
+      drawing_hint: 'Ctrl and the mouse wheel change the zoom. Escape closes the drawing.',
+      drawing_unavailable: 'The drawing did not load. Reload the page.',
       notebook_empty: 'Nothing written in this phase yet',
       notebook_empty_hint: 'Before you answer, write what you think. The notebook keeps the scene where you wrote it.',
       notebook_key_toggle: 'opens and closes', notebook_key_back: 'goes back to the scene',
@@ -404,6 +404,8 @@
       // The notebook and any drawing surface keep their keys (NOTEBOOK.md section 8, P9).
       // An SVG of the scene does not keep keys: only the notebook does (its drawing surface is inside .av-nb).
       if (keyTarget && keyTarget.closest && keyTarget.closest('.av-nb, .av-nb-overlay')) return;
+      // The drawing editor is open: its dialogs can sit outside the overlay, so no engine key acts.
+      if (document.querySelector('.av-nb-overlay')) return;
       if (ev.key === 'ArrowRight' || (ev.key === ' ' && tag !== 'BUTTON' && tag !== 'A')) {
         ev.preventDefault();
         if (!locked(state.scene)) goTo(state.scene + 1);

@@ -136,8 +136,46 @@ def _scene_names(slug, n):
     return out
 
 
+def _elements_text(elements):
+    """An Excalidraw drawing as lines of text: shapes with their text, arrows with their ends."""
+    els = [e for e in elements if isinstance(e, dict) and not e.get("isDeleted")]
+    by_id = {e.get("id"): e for e in els}
+
+    def text_of(e):
+        for b in e.get("boundElements") or []:
+            t = by_id.get(b.get("id")) if isinstance(b, dict) else None
+            if t and t.get("type") == "text":
+                return " / ".join(str(t.get("text") or "").split("\n"))
+        return ""
+
+    def name(binding):
+        e = by_id.get((binding or {}).get("elementId")) if isinstance(binding, dict) else None
+        return (text_of(e) or e.get("type")) if e else "(loose)"
+
+    lines, free = [], 0
+    for e in els:
+        kind = e.get("type")
+        if kind == "text" and e.get("containerId"):
+            continue
+        if kind == "arrow":
+            lab = text_of(e)
+            lines.append("  arrow %s -> %s%s" % (name(e.get("startBinding")), name(e.get("endBinding")), ' "%s"' % lab if lab else ""))
+        elif kind == "text":
+            lines.append("  text %s" % " / ".join(str(e.get("text") or "").split("\n")))
+        elif kind == "freedraw":
+            free += 1
+        else:
+            lab = text_of(e)
+            lines.append("  %s%s" % (kind, " " + lab if lab else " (no text)"))
+    if free:
+        lines.append("  %d freehand stroke%s" % (free, "" if free == 1 else "s"))
+    return lines or ["  (empty drawing)"]
+
+
 def _canvas_text(data):
     """A canvas block as lines of text: boxes with color, arrows with labels, stroke count."""
+    if isinstance(data.get("elements"), list):
+        return _elements_text(data["elements"])
     lines = []
     nodes = [x for x in data.get("nodes", []) if isinstance(x, dict)]
     names = {}
@@ -194,7 +232,10 @@ def notes(slug, n):
         elif b.get("type") == "math":
             print("  $$ %s $$" % data.get("latex", ""))
         elif b.get("type") == "canvas":
-            print("  drawing %sx%s units" % (data.get("width"), data.get("height")))
+            if isinstance(data.get("elements"), list):
+                print("  drawing (Excalidraw)")
+            else:
+                print("  drawing %sx%s units" % (data.get("width"), data.get("height")))
             for line in _canvas_text(data):
                 print(line)
     return 0

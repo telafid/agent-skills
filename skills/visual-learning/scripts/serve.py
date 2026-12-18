@@ -51,6 +51,7 @@ ASSETS = {
     "notebook.js": ("notebook.js", "text/javascript; charset=utf-8"),
     "notebook.css": ("notebook.css", "text/css; charset=utf-8"),
     "katex.min.js": (os.path.join("vendor", "katex", "katex.min.js"), "text/javascript; charset=utf-8"),
+    "excalidraw.js": (os.path.join("vendor", "excalidraw", "excalidraw.js"), "text/javascript; charset=utf-8"),
 }
 # Tags that the dashboard page gets only when the file exists, so a missing file is never a 404.
 OPTIONAL_TAGS = [
@@ -234,7 +235,29 @@ def _color(v, name):
         raise ApiError(400, "%s must be one of %s" % (name, ", ".join(sorted(NOTE_COLORS))))
 
 
+MAX_ELEMENTS = 5000
+
+
+def validate_elements(data, where):
+    """A drawing of Excalidraw elements: {"elements": [...]}. Each element has a short unique id and a type."""
+    els = data.get("elements")
+    if not isinstance(els, list) or len(els) > MAX_ELEMENTS:
+        raise ApiError(400, "%s.elements must be a list of at most %d elements" % (where, MAX_ELEMENTS))
+    ids = set()
+    for i, e in enumerate(els):
+        w = "%s.elements[%d]" % (where, i)
+        if not isinstance(e, dict):
+            raise ApiError(400, w + " must be an object")
+        if not isinstance(e.get("id"), str) or not ID_RE.match(e["id"]) or e["id"] in ids:
+            raise ApiError(400, w + ".id must be a unique short id")
+        ids.add(e["id"])
+        if not isinstance(e.get("type"), str) or not 0 < len(e["type"]) <= 32:
+            raise ApiError(400, w + ".type must be a short text")
+
+
 def validate_canvas(data, where):
+    if "elements" in data:
+        return validate_elements(data, where)
     _num(data.get("width"), where + ".width", 1, MAX_UNITS)
     _num(data.get("height"), where + ".height", 1, MAX_UNITS)
     for key in ("nodes", "edges", "strokes"):
