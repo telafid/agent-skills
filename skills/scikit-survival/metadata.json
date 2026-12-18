@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Build and evaluate time-to-event models with scikit-survival when the user asks for survival analysis, churn or time to failure with censored data, Cox proportional hazards, Coxnet, random survival forests, Kaplan-Meier curves, concordance index, time-dependent AUC, Brier score or integrated Brier score in Python.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scikit-survival/SKILL.md",
+    "https://scikit-survival.readthedocs.io/en/stable/"
+  ]
+}

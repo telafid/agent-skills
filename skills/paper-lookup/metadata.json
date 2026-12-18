@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Find and verify scholarly papers through free APIs such as OpenAlex, arXiv, Semantic Scholar, Crossref, Unpaywall, Europe PMC and PubMed, with reproducible queries and checked identifiers. Use when the user asks to find papers on a topic, look up a DOI, arXiv ID or PMID, get an abstract or open-access PDF, list who cites a paper, list an author's papers, check if a paper is retracted, or verify that a citation is real.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/paper-lookup/SKILL.md",
+    "https://help.openalex.org/",
+    "https://info.arxiv.org/help/api/user-manual.html",
+    "https://api.semanticscholar.org/api-docs/",
+    "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+  ]
+}

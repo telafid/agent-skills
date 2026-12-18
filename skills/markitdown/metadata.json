@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Convert documents to Markdown with Microsoft MarkItDown when the user asks to turn PDF, Word, PowerPoint, Excel, HTML, EPUB, CSV or ZIP files into Markdown or text for an LLM, a RAG pipeline, search indexing or chunking, or to batch convert a folder of documents.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/markitdown/SKILL.md",
+    "https://github.com/microsoft/markitdown"
+  ]
+}

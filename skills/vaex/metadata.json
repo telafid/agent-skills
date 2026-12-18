@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Write Vaex code when the user asks to explore or aggregate a tabular dataset larger than RAM on one machine, convert a large CSV to HDF5 or Arrow for memory mapping, add virtual columns, compute binned statistics or heatmaps over billions of rows, or prepare out-of-core features with vaex-ml.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/vaex/SKILL.md",
+    "https://vaex.io/docs/"
+  ]
+}

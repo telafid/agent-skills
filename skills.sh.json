@@ -4,7 +4,9 @@
     {
       "title": "Refactoring",
       "description": "Skills that refactor code and restructure architectures with the user in the loop.",
-      "skills": ["design-patterns"]
+      "skills": [
+        "design-patterns"
+      ]
     },
     {
       "title": "Founder",
@@ -29,7 +31,87 @@
     {
       "title": "Learning",
       "description": "Skills that teach a technical topic with interactive pages and the learner in the loop.",
-      "skills": ["visual-learning"]
+      "skills": [
+        "visual-learning"
+      ]
+    },
+    {
+      "title": "Machine learning",
+      "description": "Skills that train, explain and evaluate models without leakage, from classic ML to transformers, graphs, time series and reinforcement learning.",
+      "skills": [
+        "scikit-learn",
+        "transformers",
+        "pytorch-lightning",
+        "shap",
+        "torch-geometric",
+        "umap-learn",
+        "aeon",
+        "timesfm-forecasting",
+        "stable-baselines3",
+        "pufferlib"
+      ]
+    },
+    {
+      "title": "ML infrastructure",
+      "description": "Skills that size jobs to the real hardware, move code to the GPU and serve models in the cloud.",
+      "skills": [
+        "get-available-resources",
+        "optimize-for-gpu",
+        "modal"
+      ]
+    },
+    {
+      "title": "Data engineering",
+      "description": "Skills for fast DataFrames, out-of-core and chunked data, exploratory analysis and document conversion for RAG.",
+      "skills": [
+        "polars",
+        "dask",
+        "vaex",
+        "zarr-python",
+        "exploratory-data-analysis",
+        "markitdown",
+        "liteparse"
+      ]
+    },
+    {
+      "title": "Statistics and decisions",
+      "description": "Skills that choose the right test, plan experiments, fit and check models, and simulate or optimize systems.",
+      "skills": [
+        "statistical-analysis",
+        "experimental-design",
+        "statistical-power",
+        "statsmodels",
+        "pymc",
+        "scikit-survival",
+        "networkx",
+        "pymoo",
+        "simpy"
+      ]
+    },
+    {
+      "title": "Visualization",
+      "description": "Skills for truthful, accessible charts and technical diagrams.",
+      "skills": [
+        "matplotlib",
+        "seaborn",
+        "scientific-visualization",
+        "markdown-mermaid-writing"
+      ]
+    },
+    {
+      "title": "AI engineering and research",
+      "description": "Skills that iterate on models and agents with repeatable evaluators, find papers, datasets and web sources, and judge claims.",
+      "skills": [
+        "eval-design",
+        "arbor",
+        "pi-agent",
+        "hugging-science",
+        "paper-lookup",
+        "literature-review",
+        "exa-search",
+        "parallel-web",
+        "scientific-critical-thinking"
+      ]
     }
   ]
 }

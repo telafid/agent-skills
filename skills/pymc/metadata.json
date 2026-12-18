@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Build and check Bayesian models with PyMC and ArviZ when the user asks for a Bayesian or hierarchical model, priors, MCMC or NUTS sampling, prior or posterior predictive checks, R-hat, ESS or divergences, LOO model comparison or posterior predictions in Python.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pymc/SKILL.md",
+    "https://www.pymc.io/projects/docs/en/stable/"
+  ]
+}

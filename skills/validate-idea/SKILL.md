@@ -5,22 +5,37 @@ description: Assess whether a startup idea is worth building. Use when a founder
 
 # Validate a startup idea
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/competitor-matrix.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/competitor-matrix.md`.
 
-Use the idea and its intended customer. Save the result to `founder/validate-idea.md`.
+Inputs: the idea and the customer it is for. Output: `founder/validate-idea.md`.
 
-Open with a short judgment about the problem. Test it against five questions.
+## Write the assessment
 
-1. Who feels the pain, who can buy today, and what evidence supports a price?
-2. Which teams tried to solve this before? Cite the outcomes. Identify what has changed since then.
-3. How can the founder reach the first 100 users? Distinguish repeatable referrals from paid or manual acquisition.
-4. Could an incumbent add this as a feature? Estimate a revenue ceiling. Show the customer count and price required for $1 million in annual recurring revenue.
-5. What skills, access, capital or first hire does delivery require? Identify the hardest dependency.
+Start with a short, direct judgment of the problem. Then answer five questions.
 
-Score pain, market size, willingness to pay, competitive gap, distribution, timing and founder fit from 1 to 5. Give the evidence for each score. Use a question mark for unknown founder fit and ask about it in the verdict. Show a possible range out of 35 when a score is missing.
+1. Pain and payment. Who has the pain? Who can buy now? What evidence supports a price?
+2. Earlier attempts. Which teams tried to solve this problem? Cite what happened to them. Tell what is different now.
+3. Reach. How can the founder get the first 100 users? Separate referrals that can repeat from paid or manual acquisition.
+4. Size. Can an incumbent add this as a feature? Estimate the revenue ceiling. Show how many customers at what price give $1 million in annual recurring revenue.
+5. Delivery. What skills, access, capital or first hire does the founder need? Name the dependency that is hardest to get.
 
-Interpret a complete score of 28 to 35 as a case for rapid validation. For 21 to 27, target the weakest factor first. For 14 to 20, test a different angle. Below 14, identify an adjacent problem.
+## Score the idea
 
-Design three experiments that require no code. Give each one an assumption, procedure, pass threshold, time and cost. Keep each below $200 and under two weeks. End with a build, pivot or stop decision and a specific action for this week. Keep the assessment under 1,500 words.
+Give a score from 1 to 5 for each of these seven factors: pain, market size, willingness to pay, competitive gap, distribution, timing and founder fit. Show the evidence for each score.
 
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/validate-idea/SKILL.md)
+If you do not know the founder fit, write a question mark and ask about it in the verdict. When a score is missing, show the possible total as a range out of 35.
+
+Use the complete total to decide the next move:
+
+| Total | Next move |
+| --- | --- |
+| 28 to 35 | Validate fast. |
+| 21 to 27 | Work on the weakest factor first. |
+| 14 to 20 | Test a different angle. |
+| Below 14 | Find an adjacent problem. |
+
+## Plan the tests
+
+Design three experiments that need no code. For each one, give the assumption, the steps, the pass threshold, the time and the cost. Each experiment must cost less than $200 and take less than two weeks.
+
+End with one decision: build, pivot or stop. Add one specific action for this week. Keep the assessment under 1,500 words.

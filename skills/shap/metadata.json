@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Explain model predictions with SHAP when the user asks for feature importance, SHAP values, a beeswarm, waterfall or force plot, why a model made a prediction, or which explainer (TreeExplainer, LinearExplainer, PermutationExplainer, KernelExplainer, DeepExplainer) and background data to use.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/shap/SKILL.md",
+    "https://shap.readthedocs.io/en/latest/"
+  ]
+}

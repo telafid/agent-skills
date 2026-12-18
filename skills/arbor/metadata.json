@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Run many evaluated experiments on a model, agent harness, prompt, data pipeline or benchmark submission with Arbor Hypothesis Tree Refinement. Use when the user asks to optimize a metric over many iterations, run autonomous experiments, organize hypotheses in a tree, keep a dev and test evaluator apart, or avoid overfitting to a benchmark.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/arbor/SKILL.md",
+    "https://github.com/RUC-NLPIR/Arbor",
+    "https://arxiv.org/abs/2606.11926"
+  ]
+}

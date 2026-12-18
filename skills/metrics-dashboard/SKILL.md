@@ -5,18 +5,27 @@ description: Define a startup metrics dashboard when a founder wants to know wha
 
 # Choose metrics for the current stage
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/mvp-scope.md`, `founder/pricing-strategy.md`, `founder/go-to-market.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/mvp-scope.md`, `founder/pricing-strategy.md`, `founder/go-to-market.md`.
 
-Use the product, stage and available measures. Save the result to `founder/metrics-dashboard.md`.
+Inputs: the product, the stage and the measures that exist. Output: `founder/metrics-dashboard.md`.
 
-Identify the stage from observed use. Before launch, measure evidence of demand. At early launch, focus on activation and repeat use. At growth, consider retention and revenue. At scale, consider acquisition efficiency and expansion.
+## Find the stage
 
-1. Select exactly five weekly measures. For each, define the event, population, calculation and time window. Give the current reading or explain how to establish it. Set proposed targets at 30, 60 and 90 days. Name the decision it informs and the action to take if below target.
-2. Identify three to five misleading measures at this stage. Explain what each hides and which core measure answers the real question.
-3. Specify the smallest tracking setup for usage, revenue, feedback and reporting. Give cost and setup time. Check current pricing and free-plan limits for named tools. Define ten to fifteen events with their firing conditions and purpose. Map them to the five measures.
-4. Supply a reusable weekly review that takes under 15 minutes. Include this week's and last week's readings, targets, what changed and one experiment for the coming week.
-5. If a raise is planned within six months, identify the measures investors will request. Use dated, linked stage-specific comparisons where available. Explain weak results using observed cohorts and the action being tested.
+Decide the stage from how people really use the product. Then put the focus here:
+
+| Stage | Focus |
+| --- | --- |
+| Before launch | Evidence of demand |
+| Early launch | Activation and repeat use |
+| Growth | Retention and revenue |
+| Scale | Acquisition efficiency and expansion |
+
+## Build the dashboard
+
+1. Choose exactly five measures to read each week. For each measure, define the event, the population, the calculation and the time window. Give the current value, or tell how to get it. Propose targets for day 30, day 60 and day 90. Name the decision the measure supports and the action to take when it is below target.
+2. Name three to five measures that mislead at this stage. Tell what each one hides and which of the five measures answers the real question.
+3. Specify the smallest tracking setup that covers usage, revenue, feedback and reporting. Give the cost and the setup time. For each named tool, check the current price and the limits of its free plan. Define ten to fifteen events. For each event, tell when it fires and why you track it. Map the events to the five measures.
+4. Give a weekly review that the founder can reuse in less than 15 minutes. It shows the value for this week and last week, the targets, what changed and one experiment for next week.
+5. If the founder plans to raise in the next six months, name the measures that investors will ask for. Where they exist, compare them with linked, dated figures for the same stage. Explain weak results with observed cohorts and the action that the team is testing.
 
 Keep the report under 1,500 words.
-
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/metrics-dashboard/SKILL.md)

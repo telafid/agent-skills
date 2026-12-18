@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Plan and write a systematic, scoping or narrative literature review with recorded searches in arXiv, Semantic Scholar, OpenAlex, PubMed and other databases, screening counts, thematic synthesis and checked citations. Use when the user asks for a literature review, a related-work section, a state-of-the-art survey, a PRISMA flow, a reproducible search strategy, or to verify the references in a review or paper draft.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/literature-review/SKILL.md",
+    "https://www.prisma-statement.org/prisma-2020"
+  ]
+}

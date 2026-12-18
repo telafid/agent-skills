@@ -1,6 +1,6 @@
 # Agent Skills
 
-A collection of 16 skills for software design, startup work and learning. Ask your coding agent to compare ways to refactor a checkout flow, prepare your next customer interview, or price a product for its first buyers.
+A collection of 58 skills for software design, startup work, machine learning, data work and learning. Ask your coding agent to compare ways to refactor a checkout flow, size an A/B test, or train a model without leaking the test set.
 
 ![An open index-card box with cards for a code diagram and a pricing grid.](assets/field-notes.webp)
 
@@ -63,6 +63,88 @@ The founder skills share decisions through Markdown files in your project’s `f
 
 In the test project, the pricing file already listed Solo at **$37** and Team at **$89** per studio per month. The landing-page skill used both prices and updated the recorded pilot count from 12 to 18. A later status check surfaced the missing supplier price sheet and reported that the pricing decision was 61 days old. [Landing-page evaluation](evals/landing-page/results.md) · [Status evaluation](evals/status/results.md)
 
+## Work with models and data
+
+These skills cover AI engineering, ML engineering and data science. Each one adds the checks that an agent tends to skip: a split that keeps one patient out of both sides, a baseline before a tuned model, a cgroup limit read before `n_jobs=-1`.
+
+> Our clinic data has several visits per patient and 8% positives. Train a classifier and tell me how well it really does.
+
+### Train and explain models
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [scikit-learn](skills/scikit-learn/SKILL.md) | Builds leakage-safe pipelines, splits by group or time, and compares against a dummy baseline with metrics that fit the class balance. |
+| [transformers](skills/transformers/SKILL.md) | Pairs tokenizer and model, picks device and dtype, and fine-tunes or generates with current Trainer and chat-template APIs. |
+| [pytorch-lightning](skills/pytorch-lightning/SKILL.md) | Structures training in a LightningModule and DataModule, with seeds, checkpoints and a test on the best weights. |
+| [shap](skills/shap/SKILL.md) | Chooses the explainer and background data, states the output space and checks additivity. |
+| [torch-geometric](skills/torch-geometric/SKILL.md) | Builds graph datasets and GNNs, and splits links so held-out edges stay out of message passing. |
+| [umap-learn](skills/umap-learn/SKILL.md) | Fits UMAP on training rows only and checks embeddings against a simple baseline and across seeds. |
+| [aeon](skills/aeon/SKILL.md) | Classifies, forecasts and detects anomalies in time series with splits by time and naive baselines. |
+| [timesfm-forecasting](skills/timesfm-forecasting/SKILL.md) | Runs zero-shot forecasts with TimesFM, finds covariate leakage and backtests against a seasonal naive model. |
+| [stable-baselines3](skills/stable-baselines3/SKILL.md) | Checks the environment, trains with several seeds and evaluates on a separate environment. |
+| [pufferlib](skills/pufferlib/SKILL.md) | Vectorizes reinforcement learning environments and benchmarks steps per second before training. |
+
+### Size and run the work
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [get-available-resources](skills/get-available-resources/SKILL.md) | Reads the real CPU, memory, GPU and container limits and plans workers from them. Includes a detector script. |
+| [optimize-for-gpu](skills/optimize-for-gpu/SKILL.md) | Moves Python code to the GPU and proves that the result is correct and faster with a fair benchmark. |
+| [modal](skills/modal/SKILL.md) | Deploys and serves models on Modal with secrets, warm loading, authentication and scale limits. |
+
+### Prepare and explore data
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [polars](skills/polars/SKILL.md) | Writes lazy Polars pipelines and ports pandas code without null, NaN or type surprises. |
+| [dask](skills/dask/SKILL.md) | Scales pandas and NumPy work, sizes partitions, and says when a job does not need Dask. |
+| [vaex](skills/vaex/SKILL.md) | Processes tables larger than memory with converted files, batched statistics and no materialization. |
+| [zarr-python](skills/zarr-python/SKILL.md) | Chooses chunks, shards and codecs for N-D arrays on local disk or object storage. |
+| [exploratory-data-analysis](skills/exploratory-data-analysis/SKILL.md) | Profiles a dataset, finds sentinels, leakage and duplicates across splits, and redacts personal data. |
+| [markitdown](skills/markitdown/SKILL.md) | Converts documents to Markdown for RAG with provenance and heading-based chunks. |
+| [liteparse](skills/liteparse/SKILL.md) | Parses PDFs locally into text with page numbers and bounding boxes. |
+
+### Analyze, plan and decide
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [statistical-analysis](skills/statistical-analysis/SKILL.md) | Selects the test from the data, checks assumptions, and reports effect sizes with intervals and corrections. |
+| [experimental-design](skills/experimental-design/SKILL.md) | Plans A/B tests and studies before data collection: unit of randomization, stop rule and sample ratio check. |
+| [statistical-power](skills/statistical-power/SKILL.md) | Calculates sample size and duration, with a sensitivity table. |
+| [statsmodels](skills/statsmodels/SKILL.md) | Fits regression, GLM and time series models with exposure terms and diagnostics. |
+| [pymc](skills/pymc/SKILL.md) | Builds Bayesian models with prior and posterior predictive checks and convergence diagnostics. |
+| [scikit-survival](skills/scikit-survival/SKILL.md) | Models time to event with censoring, Uno's C and the integrated Brier score. |
+| [networkx](skills/networkx/SKILL.md) | Analyzes graphs with the right weights and with methods that fit the graph size. |
+| [pymoo](skills/pymoo/SKILL.md) | Solves multi-objective problems as Pareto fronts with explicit constraints and a rule to pick one solution. |
+| [simpy](skills/simpy/SKILL.md) | Builds discrete-event simulations with a warm-up period and intervals over replications. |
+
+### Show the results
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [matplotlib](skills/matplotlib/SKILL.md) | Draws figures with the object-oriented API, keeps gaps as gaps and starts bars at zero. |
+| [seaborn](skills/seaborn/SKILL.md) | Draws statistical charts and aggregates repeated measures before it computes intervals. |
+| [scientific-visualization](skills/scientific-visualization/SKILL.md) | Checks figures for truthful scales, shared color norms, contrast and final size. |
+| [markdown-mermaid-writing](skills/markdown-mermaid-writing/SKILL.md) | Writes technical documents with Mermaid diagrams that render on the target host. |
+
+### Research and AI engineering
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [eval-design](skills/eval-design/SKILL.md) | Designs evals for models, prompts, RAG and agents: the decision, the metric, the set size, calibrated judges and paired statistics. |
+| [arbor](skills/arbor/SKILL.md) | Improves a model, prompt or agent with a hypothesis tree, a fixed evaluator and a held-out gate. Includes a tree script. |
+| [pi-agent](skills/pi-agent/SKILL.md) | Installs, configures and drives the Pi terminal coding harness through its CLI, SDK and RPC mode. |
+| [hugging-science](skills/hugging-science/SKILL.md) | Finds and checks scientific datasets and models on the Hugging Face Hub, with pinned revisions. |
+| [paper-lookup](skills/paper-lookup/SKILL.md) | Finds and verifies papers through free scholarly APIs such as OpenAlex, arXiv and Crossref. |
+| [literature-review](skills/literature-review/SKILL.md) | Runs a structured review with deduplication, PRISMA counts and citation checks. Includes a DOI check script. |
+| [exa-search](skills/exa-search/SKILL.md) | Searches the web and extracts page text with Exa, with the key read from the environment. |
+| [parallel-web](skills/parallel-web/SKILL.md) | Searches, extracts and enriches web data with Parallel, with a dry run before costly jobs. |
+| [scientific-critical-thinking](skills/scientific-critical-thinking/SKILL.md) | Judges claims and benchmark results for test-set tuning, contamination and noise. |
+
+### How the skills were tested
+
+Process skills, where the value is a change in how the agent works, have an evaluation. Each one has a scenario with a trap that an agent tends to miss. One agent ran each scenario without the skill and another agent ran it with the skill. Across 11 scenarios, the runs without the skills met 41 of 53 success criteria. The runs with the skills met 52.5. The machine had no third-party Python libraries, so most code was written but not run. [Example: arbor](evals/arbor/results.md) · [Example: statistical-analysis](evals/statistical-analysis/results.md)
+
 ## Learn a technical topic
 
 **visual-learning** teaches a STEM topic as a set of interactive videos. Tell your agent what you want to learn. It asks for your goal, writes a plan in phases and builds one phase at a time as an offline HTML page. Each scene asks for your prediction before it shows the answer, and every number comes from a checked source.
@@ -73,7 +155,7 @@ A notebook in each phase keeps your text, LaTeX and diagrams for that study and 
 
 ## Contributing
 
-Each skill lives in `skills/<name>/`. Its evaluation lives in `evals/<name>/`, where you can compare runs with and without the skill. See the [contributor guide](AGENTS.md) for the file layout and test procedure.
+Each skill lives in `skills/<name>/`. A process skill also has an evaluation in `evals/<name>/`, where you can compare runs with and without the skill. See the [contributor guide](AGENTS.md) for the file layout and test procedure.
 
 ```bash
 python3 scripts/check.py --ts
@@ -82,7 +164,9 @@ npx skills add . --list
 
 ## Credits and license
 
-The founder skills adapt workflows by Emotix. Each includes the upstream MIT license and links to the source revision. [Claude Skills for Founders](https://github.com/emotixco/claude-skills-founder)
+The founder skills are original text based on workflows by Emotix. Each links to the source revision in its metadata. [Claude Skills for Founders](https://github.com/emotixco/claude-skills-founder)
+
+The machine learning, data and research skills are original text and code based on workflows from K-Dense’s Scientific Agent Skills. Each links to the source revision in its metadata. The markdown-mermaid-writing and timesfm-forecasting workflows come from Clayton Young (Superior Byte Works), and the exa-search workflow comes from Exa. [Scientific Agent Skills](https://github.com/k-dense-ai/scientific-agent-skills)
 
 The visual-learning skill includes KaTeX 0.19.1 for math, unchanged and with its MIT license. [KaTeX](https://katex.org)
 

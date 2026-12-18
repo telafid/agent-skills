@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Write technical Markdown documents with Mermaid diagrams for architectures, pipelines, sequences, data models, state machines and timelines, and check that they render in the target host. Use when the user asks for a README, design doc, ADR, runbook, research note or report in Markdown, a Mermaid flowchart, sequence, ER, state, class, C4, architecture, gantt or xychart diagram, or a text diagram that diffs in git.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/markdown-mermaid-writing/SKILL.md",
+    "https://mermaid.js.org/intro/",
+    "https://github.com/SuperiorByteWorks-LLC/agent-project"
+  ]
+}

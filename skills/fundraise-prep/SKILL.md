@@ -5,17 +5,15 @@ description: Prepare a startup funding round when a founder asks whether to rais
 
 # Prepare a funding round
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/metrics-dashboard.md`, `founder/pitch-deck.md`, `founder/competitor-matrix.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/metrics-dashboard.md`, `founder/pitch-deck.md`, `founder/competitor-matrix.md`.
 
-Use the company stage, current metrics, desired raise and country. Save the result to `founder/fundraise-prep.md`.
+Inputs: the company stage, the current metrics, the amount the founder wants to raise and the country. Output: `founder/fundraise-prep.md`.
 
-1. Assess traction, team, market, product, unit economics and clarity of the pitch. Score each from 1 to 5 against expectations for this stage. Identify the evidence and the gap. Give a verdict to start now, prepare for one to three months, or wait for a named milestone.
-2. Size the round against burn, runway and the next milestone. Compare a SAFE, a convertible note and a priced round in the company's jurisdiction. State the proposed terms, estimated dilution and assumptions. For valuation comparisons, use linked data from the past 12 months for the stage, region and sector. Identify gaps in available data.
-3. Define the investor profile by stage, sector, geography, check size and level of involvement. Plan a pipeline of 50 with ten top choices, twenty close matches and twenty reserves. Define the selection criteria for each group. Give up to ten named examples with links to recent relevant investments. Specify where to search and who could make a credible introduction.
-4. Prioritize the deck, one-page summary, two-year model, data room, demo, customer references and cap table. State the required condition and actual readiness of each.
-5. Schedule twelve weeks. Use the first two for preparation and introductions. Use weeks three through eight for meetings, moving from practice conversations to top targets. Reserve weeks nine and ten for follow-ups and diligence and the last two for negotiation and close.
-6. Identify five mistakes specific to this stage and an action to prevent each. When the company should wait, give concrete steps to reach readiness.
+1. Readiness. Give a score from 1 to 5 for each of six areas: traction, team, market, product, unit economics and how clear the pitch is. Score each area against what investors expect at this stage. Show the evidence and the gap. Then give one verdict: start now, prepare for one to three months, or wait for a named milestone.
+2. Round size and terms. Size the round from the burn, the runway and the next milestone. Compare a SAFE, a convertible note and a priced round in the company's jurisdiction. State the proposed terms, the estimated dilution and your assumptions. When you compare valuations, use linked data from the last 12 months for the same stage, region and sector. Tell where data is missing.
+3. Investors. Describe the right investor by stage, sector, geography, check size and how involved they get. Plan a pipeline of 50: ten first choices, twenty close matches and twenty reserves. Give the selection criteria for each group. Name up to ten example investors, each with a link to a recent relevant investment. Tell where to search and who can give a credible introduction.
+4. Materials. Put these items in order of priority: the deck, a one-page summary, a two-year model, the data room, a demo, customer references and the cap table. For each item, state the condition it must reach and its real condition now.
+5. Schedule. Plan twelve weeks. In weeks one and two, prepare and ask for introductions. In weeks three to eight, hold meetings. Start with practice meetings and move to the first choices. Keep weeks nine and ten for follow-ups and diligence. Use the last two weeks to negotiate and close.
+6. Mistakes. Name five mistakes that are typical at this stage and an action that prevents each one. If the company must wait, give specific steps to become ready.
 
 Keep the plan under 2,000 words.
-
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/fundraise-prep/SKILL.md)

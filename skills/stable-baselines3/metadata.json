@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Train and evaluate reinforcement learning agents with Stable Baselines3 when the user asks to use PPO, SAC, DQN, TD3, A2C or DDPG, train on a Gymnasium or custom environment, plot reward or learning curves, tune RL hyperparameters, or check whether an RL agent learned.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/stable-baselines3/SKILL.md",
+    "https://stable-baselines3.readthedocs.io/en/master/"
+  ]
+}

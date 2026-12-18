@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Forecast time series with Google TimesFM when the user asks for zero-shot forecasting, a pretrained foundation model forecast, quantile or prediction intervals, a TimesFM backtest, or TimesFM with covariates (XReg) on CSV or pandas data.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/timesfm-forecasting/SKILL.md",
+    "https://github.com/google-research/timesfm"
+  ]
+}

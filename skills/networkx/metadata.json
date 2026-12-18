@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Build and analyze graphs with NetworkX when the user asks for network analysis, shortest paths, centrality such as degree, betweenness or PageRank, connected components, community detection, graph generators, graph file formats or drawing a network in Python, and select an approach that fits the size of the graph.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/networkx/SKILL.md",
+    "https://networkx.org/documentation/stable/"
+  ]
+}

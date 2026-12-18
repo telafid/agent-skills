@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Judge scientific claims, papers and ML benchmark results for design flaws, bias, confounding, leakage, weak statistics and overclaiming. Use when the user asks if a paper or result is credible, to critique a methodology, to check a benchmark or leaderboard claim, to tell if a model improvement is real, to spot p-hacking, data contamination or cherry-picking, or to grade evidence with GRADE or Cochrane risk of bias.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-critical-thinking/SKILL.md",
+    "https://book.gradepro.org/guideline/principles-for-assessing-the-certainty-of-interventions"
+  ]
+}

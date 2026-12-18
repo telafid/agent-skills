@@ -5,16 +5,20 @@ description: Report startup status when a founder asks where the company stands,
 
 # Read the company status
 
-Use the file and header formats in [Project records](references/project-records.md). Read the project only.
+This skill reads the project and changes nothing. Use the file layout and the header format in [Project records](references/project-records.md).
 
-Inspect all files in `founder/`. If the directory is absent or empty, say so and suggest starting with validate-idea and product-brief. Stop without creating a directory or file.
+Open every file in `founder/`. If the directory does not exist or is empty, say so. Suggest validate-idea and then product-brief as the first skills. Then stop. Do not create a directory or a file.
 
-1. Open with one sentence describing the company and its position from the saved evidence. Report any conflict in how the records describe the company.
-2. List one row per saved deliverable, newest first. Read the skill name and decision date from its header. Give its age in days as of today and the main conclusion in fewer than 15 words. Use unknown for a missing date. Cover `facts.md` separately.
-3. Group dated facts by company, metrics, team and funding. List open questions and bracketed placeholders separately with their filenames.
-4. Flag competitor prices, funding figures and market figures more than 30 days old, expired targets, and files more than 30 days older than the latest dated output. Show conflicting values with their filenames and dates. Identify the newer source when known.
-5. Name two or three next skills in priority order. Explain the decision each can settle and what input it needs. If the founder must decide something first, identify that decision.
+## Write the report
 
-Answer a narrower status question directly from the files. Use only recorded figures and dates. Keep the report under 600 words. Leave all project files untouched.
+1. Summary. In one sentence, tell what the company is and where it stands, from the saved evidence only. If the records describe the company in different ways, report the conflict.
+2. Deliverables. Give one row for each saved deliverable, with the newest first. Take the skill name and the decision date from the header of the file. Give the age in days, counted to today, and the main conclusion in fewer than 15 words. If the date is missing, write unknown. Report `facts.md` in a separate part.
+3. Facts. Group the dated facts under company, metrics, team and funding. List the open questions and the bracketed placeholders apart from the facts, with the name of the file that holds each one.
+4. Stale items. Flag these items:
+   - Competitor prices, funding figures and market figures that are more than 30 days old.
+   - Targets whose date has passed.
+   - Files that are more than 30 days older than the newest dated output.
+   - Values that conflict. Show each value with its file name and date. When you know which source is newer, say which.
+5. Next steps. Name two or three skills to run next, in order of priority. For each, tell the decision it can make and the input it needs. If the founder must make a decision first, name that decision.
 
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/status/SKILL.md)
+If the founder asks a narrower question, answer it directly from the files. Use only the figures and dates that the files record. Keep the report under 600 words. Do not change any project file.

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Use the Parallel web API through parallel-cli for web search, URL extraction, deep research reports, data enrichment of a list of rows, entity discovery (FindAll) and recurring monitors. Use when the user asks to search the web with Parallel, extract a page or PDF, run deep or exhaustive web research, add web-sourced columns to a CSV of companies or papers, find all entities that match criteria, or track a web page or topic on a schedule, with PARALLEL_API_KEY.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/parallel-web/SKILL.md",
+    "https://docs.parallel.ai/integrations/cli"
+  ]
+}
