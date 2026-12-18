@@ -11,11 +11,23 @@
 // Then checks the return through localStorage, pause and replay.
 // Writes <folder>/<theme>-<width>/NN-id.png, <folder>/texts.txt and <folder>/report.json.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, mkdtempSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { tmpdir, homedir } from 'node:os';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// CHROME_PATH wins. Otherwise: macOS Chrome, the usual Linux paths, then the newest Playwright Chromium.
+function findChrome() {
+  const cache = join(homedir(), '.cache', 'ms-playwright');
+  const playwright = (existsSync(cache) ? readdirSync(cache) : []).filter((d) => /^chromium-\d+$/.test(d))
+    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+    .flatMap((d) => ['chrome-linux64', 'chrome-linux'].map((sub) => join(cache, d, sub, 'chrome')));
+  const found = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', ...playwright]
+    .find((c) => c && existsSync(c));
+  if (!found) { console.error('No Chrome or Chromium found. Set CHROME_PATH.'); process.exit(2); }
+  return found;
+}
+const CHROME = findChrome();
 if (process.argv.length < 4) { console.error('Usage: node check.mjs <page.html> <screenshot-folder>'); process.exit(2); }
 const page = resolve(process.argv[2]);
 const outDir = resolve(process.argv[3]);
