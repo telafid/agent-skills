@@ -53,13 +53,16 @@ The engine has built-in text for `pt-BR` and `en`. `interface_text` overrides si
 | `add_text` | button that adds a text block | Texto |
 | `add_math` | button that adds a formula block | Fórmula |
 | `add_canvas` | button that adds a drawing block | Desenho |
+| `drawing_open` | accessible name of a drawing preview: opens the drawing editor | Abrir o desenho |
+| `drawing_done` | button that closes the drawing editor | Concluir |
+| `drawing_hint` | hint in the bar of the drawing editor | Ctrl e a roda do mouse mudam o zoom. Esc fecha o desenho. |
+| `drawing_unavailable` | message when the drawing editor did not load | O desenho não carregou. Recarregue a página. |
 | `new_block` | accessible name of the group of add buttons | Novo bloco |
 | `delete_block` | button that deletes a block | Apagar o bloco |
 | `move_up` | button that moves a block up | Subir o bloco |
 | `move_down` | button that moves a block down | Descer o bloco |
 | `block_deleted` | message after the learner deletes a block, with the undo button | Bloco apagado. |
-| `undo` | button that undoes the last change of a drawing or a delete | Desfazer |
-| `redo` | button that redoes the change that the learner undid | Refazer |
+| `undo` | button that undoes a delete or an import | Desfazer |
 | `retry` | button that sends the notes to the server again after a failed save | Tentar de novo |
 | `saving` | save state while the save runs | Salvando… |
 | `saved` | save state after the server saved the notes | Salvo |
@@ -69,21 +72,6 @@ The engine has built-in text for `pt-BR` and `en`. `interface_text` overrides si
 | `import_failed` | message when the imported file has no notes | Este arquivo não tem notas do caderno. |
 | `notes_imported` | text of the undo row after an import | Notas importadas. |
 | `import_other_phase` | question before an import of a file of another study or phase (`{study}`, `{phase}`) | Este arquivo é do estudo "{study}", fase {phase}. Esta página é de outra fase. Importar as notas mesmo assim? |
-| `tool_select` | drawing tool: select and move (key V) | Selecionar |
-| `tool_box` | drawing tool: box (key B) | Caixa |
-| `tool_arrow` | drawing tool: arrow between two boxes (key A) | Seta |
-| `tool_label` | drawing tool: text with no box (key T) | Texto solto |
-| `tool_pen` | drawing tool: freehand stroke (key D) | Caneta |
-| `tool_eraser` | drawing tool: eraser (key E) | Borracha |
-| `canvas_tools` | accessible name of the drawing toolbar | Ferramentas do desenho |
-| `expand` | button that enlarges a drawing | Ampliar |
-| `color` | button that opens the colors of the drawing | Cor |
-| `color_ink` | color 1 (key 1) | Tinta |
-| `color_blue` | color 2 (key 2) | Azul |
-| `color_orange` | color 3 (key 3) | Laranja |
-| `color_green` | color 4 (key 4) | Verde |
-| `color_violet` | color 5 (key 5) | Violeta |
-| `color_gray` | color 6 (key 6) | Cinza |
 | `notebook_empty` | title of the empty notebook | Nada escrito nesta fase ainda |
 | `notebook_empty_hint` | text of the empty notebook | Antes de responder, escreva o que você acha. O caderno guarda a cena em que você escreveu. |
 | `notebook_key_toggle` | key hint after N in the empty notebook | abre e fecha |
@@ -235,5 +223,5 @@ What an author must know:
 - The phase `id` is also the key of the notes in `localStorage` (`visual-learning:notes:<phase id>`). Do not change it.
 - The notebook text uses the interface text keys of section 1. For `pt-BR` and `en`, do nothing. For another language, set the notebook keys in `interface_text` with the other keys.
 - The dashboard does not read `interface_text`. It has its own text in `pt-BR` and `en` only. For another language, the dashboard shows English.
-- The engine keys (arrows, space, R, P) do nothing when the focus is inside the notebook (`.av-nb`, which holds its drawing surface). An `svg` of a scene does not stop them: if a new component puts a focusable element inside an `svg` and needs the arrow keys, it must stop the event itself.
+- The engine keys (arrows, space, R, P) do nothing when the focus is inside the notebook (`.av-nb`) or while the drawing editor (`.av-nb-overlay`) is open. An `svg` of a scene does not stop them: if a new component puts a focusable element inside an `svg` and needs the arrow keys, it must stop the event itself.
 - At 1280 px and wider, the open notebook docks at the right and the scene area becomes narrower by `--av-nb-width` (340 to 420 px). A scene must still fit without a scroll. `check.mjs` measures this only for a scene with the `id` `batch`. The scene screenshots show the notebook closed. For another dense scene, open the notebook at 1280 px and look at the scene yourself.

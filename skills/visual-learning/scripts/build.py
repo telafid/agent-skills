@@ -30,6 +30,8 @@ import review_text  # noqa: E402
 
 SCRIPTS = ["calc.js", "engine.js", "components.js", os.path.join("vendor", "katex", "katex.min.js"), "notebook.js"]
 STYLES = ["engine.css", "notebook.css"]
+# Excalidraw (drawings of the notebook) stays text until the notebook needs it: lib/notebook.js runs it.
+EXCALIDRAW = os.path.join("vendor", "excalidraw", "excalidraw.js")
 
 # Fills the scene titles with lib/calc.js, as the page does. Input on stdin: the phase JSON.
 FILL_TITLES_JS = r"""
@@ -54,6 +56,11 @@ def read(path):
 def script(body):
     body = body.replace("</script", "<\\/script").replace("<!--", "<\\!--")
     return "<script>\n" + body + "\n</script>"
+
+
+def lazy_script(element_id, body):
+    body = body.replace("</script", "<\\/script").replace("<!--", "<\\!--")
+    return '<script type="text/plain" id="%s">\n' % element_id + body + "\n</script>"
 
 
 def built_in_match(language):
@@ -153,7 +160,8 @@ def main(argv):
     page = read(os.path.join(paths.LIB, "page.html"))
     page_info = "window.VL_PAGE = " + json.dumps({"study": slug, "phase": n}) + ";"
     scripts = ([script(read(os.path.join(paths.LIB, s))) for s in SCRIPTS]
-               + [script(page_info), script(read(phase_js))])
+               + [script(page_info), script(read(phase_js)),
+                  lazy_script("vl-excalidraw", read(os.path.join(paths.LIB, EXCALIDRAW)))])
     css = "\n".join(read(os.path.join(paths.LIB, s)) for s in STYLES)
     page = (page
             .replace("{{LANG}}", html.escape(language, quote=True))

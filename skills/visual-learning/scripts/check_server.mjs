@@ -24,7 +24,19 @@ import http from 'node:http';
 import vm from 'node:vm';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// CHROME_PATH wins. Otherwise: macOS Chrome, the usual Linux paths, then the newest Playwright Chromium.
+function findChrome() {
+  const cache = join(homedir(), '.cache', 'ms-playwright');
+  const playwright = (existsSync(cache) ? readdirSync(cache) : []).filter((d) => /^chromium-\d+$/.test(d))
+    .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
+    .flatMap((d) => ['chrome-linux64', 'chrome-linux'].map((sub) => join(cache, d, sub, 'chrome')));
+  const found = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', ...playwright]
+    .find((c) => c && existsSync(c));
+  if (!found) { console.error('No Chrome or Chromium found. Set CHROME_PATH.'); process.exit(2); }
+  return found;
+}
+const CHROME = findChrome();
 const PY = 'python3';
 const REAL = join(homedir(), '.visual-learning', 'studies');
 const STUDY = 'inferencia-llm';
@@ -269,6 +281,11 @@ try {
     ['edge to a missing box', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { ...NOTE.blocks[2].data, edges: [{ id: 'e1', from: 'n1', to: 'zz' }] } }] }],
     ['node without coordinates', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { width: 320, height: 200, nodes: [{ id: 'n1', label: 'x' }], edges: [], strokes: [] } }] }],
     ['bad node style', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { width: 320, height: 200, nodes: [{ id: 'n1', x: 1, y: 1, w: 2, h: 2, style: 'bold' }] } }] }],
+    ['drawing elements not a list', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { elements: {} } }] }],
+    ['drawing element without type', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { elements: [{ id: 'r1' }] } }] }],
+    ['drawing element with a bad id', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { elements: [{ id: '<r>', type: 'rectangle' }] } }] }],
+    ['duplicate drawing element id', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { elements: [{ id: 'r1', type: 'rectangle' }, { id: 'r1', type: 'text' }] } }] }],
+    ['too many drawing elements', { version: 1, blocks: [{ ...NOTE.blocks[2], data: { elements: Array.from({ length: 5001 }, (_, i) => ({ id: 'e' + i, type: 'rectangle' })) } }] }],
     ['wrong study', { ...NOTE, study: 'other-study' }],
     ['wrong phase', { ...NOTE, phase: 2 }],
     ['scene not an id', { version: 1, blocks: [{ ...okBlock, scene: 5 }] }],
@@ -302,6 +319,22 @@ try {
   });
   check(/^HTTP\/1\.[01] 400/.test(smuggled) && (smuggled.match(/HTTP\/1\.[01] /g) || []).length === 1, 'refused PUT with a body gets one response and a close', smuggled.slice(0, 200));
   check(!existsSync(join(studyDir, 'notes', 'phase-1.json')), 'no invalid note reached the disk');
+  // An Excalidraw drawing: the server keeps it, and study.py notes prints its words and its bound arrow.
+  {
+    const xd = { version: 1, blocks: [{ id: 'b-xd01', type: 'canvas', scene: 'batch', created_at: '2026-12-18T10:00:00Z', updated_at: '2026-12-18T10:01:00Z', data: { elements: [
+      { id: 'r1', type: 'rectangle', x: 0, y: 0, width: 120, height: 60, boundElements: [{ id: 't1', type: 'text' }, { id: 'a1', type: 'arrow' }] },
+      { id: 't1', type: 'text', x: 10, y: 20, width: 60, height: 20, text: 'Pesos', containerId: 'r1' },
+      { id: 'r2', type: 'rectangle', x: 300, y: 0, width: 120, height: 60, boundElements: [{ id: 't2', type: 'text' }, { id: 'a1', type: 'arrow' }] },
+      { id: 't2', type: 'text', x: 310, y: 20, width: 40, height: 20, text: 'GPU', containerId: 'r2' },
+      { id: 'a1', type: 'arrow', x: 120, y: 30, width: 180, height: 0, points: [[0, 0], [180, 0]], startBinding: { elementId: 'r1' }, endBinding: { elementId: 'r2' } }] } }] };
+    r = await req('PUT', `/api/studies/${STUDY}/notes/1`, xd);
+    const back = await req('GET', `/api/studies/${STUDY}/notes/1`);
+    check(r.status === 200 && back.json && back.json.blocks[0].data.elements.length === 5, 'PUT and GET an Excalidraw drawing', r.text);
+    const sx = spawnSync(PY, [join(ROOT, 'scripts', 'study.py'), 'notes', STUDY, '1'], { env: { ...process.env, VL_HOME: home }, encoding: 'utf8' });
+    check(sx.status === 0 && sx.stdout.includes('Excalidraw') && sx.stdout.includes('Pesos -> GPU'), 'study.py notes prints the words and arrows of an Excalidraw drawing', sx.stdout + sx.stderr);
+    // Remove it again: the round trip below starts from no note.
+    rmSync(join(studyDir, 'notes', 'phase-1.json'), { force: true });
+  }
   r = await req('GET', '/api/health');
   check(r.status === 200, 'server still answers after the error cases');
 

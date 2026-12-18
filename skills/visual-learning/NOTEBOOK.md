@@ -4,7 +4,7 @@ This file fixes the names, formats and behaviour of three new parts of the skill
 
 ## 1. What the learner gets
 
-1. **Notebook.** A collapsible panel inside each phase page. The learner writes text, writes LaTeX formulas and draws on a canvas (boxes, arrows, labels, freehand strokes). Each note belongs to one study and one phase. A block remembers the scene that was open when the learner created it.
+1. **Notebook.** A collapsible panel inside each phase page. The learner writes text, writes LaTeX formulas and draws in an Excalidraw editor (boxes, arrows bound to boxes, text, freehand strokes, zoom). See section 15. Each note belongs to one study and one phase. A block remembers the scene that was open when the learner created it.
 2. **Server.** `scripts/serve.py` serves the dashboard, the phase pages and a small JSON API on `127.0.0.1`. It saves notes and progress to disk in the study folder.
 3. **Dashboard.** One page that lists the studies. For each study it shows the phases, the progress, the answers, the recorded learner errors and the notes. The learner opens a phase from it.
 
@@ -48,7 +48,7 @@ The server writes every file atomically: it writes `<file>.tmp` and then renames
 ```
 
 Rules:
-- Block types are `text`, `math` and `canvas`. One canvas block holds boxes, arrows and freehand strokes. There is no separate sketch type.
+- Block types are `text`, `math` and `canvas`. One canvas block holds one drawing. There is no separate sketch type. Since 18/12/2026 a new drawing is a list of Excalidraw elements (section 15). The format below is the old one: it stays valid, and the page shows it.
 - `scene` is the scene `id` from `phase.js`, or `null`.
 - Colors are the color tokens of NAMING.md (`blue`, `orange`, `green`, `violet`, `gray`) plus `ink`. Coordinates are in canvas units, not in pixels of the screen.
 - The text block supports a small markdown subset: bold, italic, inline code, lists and `$...$` inline math. No raw HTML. The renderer escapes all text.
@@ -190,8 +190,8 @@ This section records what the code (commit b46ed9a, with the fixes after commit 
 - The notebook starts closed. The open state is kept in `localStorage` under `visual-learning:notebook-open:<phase id>` (`1` or `0`), so a page opens the way the learner left it.
 - Layout (P7): docked panel at 1280 px and wider, with a narrow tab when closed. Side sheet from 641 to 1279 px. Bottom sheet with a scrim at 640 px and narrower. Below 1280 px, a notebook button in the top bar opens the sheet.
 - Keys: N opens and closes the notebook when the focus is not in a field and not inside `.av-nb`. The close button announces only `Escape` (`aria-keyshortcuts`), because N does nothing inside the notebook. Inside the notebook, Escape cancels first (P3) and then closes. Escape outside the notebook closes an open side sheet or bottom sheet, but not the docked panel.
-- Drawing keys, when a canvas block is active: V select, B box, A arrow, T free text, D pen, E eraser, 1 to 6 for the colors ink, blue, orange, green, violet and gray. Ctrl+Z (or Cmd+Z) undoes. Ctrl+Shift+Z or Ctrl+Y redoes. The toolbar has Undo, Redo and Expand buttons. Enter edits the label of the selected item. Delete removes it. The arrows move a box by 10 units, and Shift+arrow by 1 unit.
-- A text or formula that is empty when the learner leaves edit mode goes away, with no undo row. A drawing with no box, arrow or stroke goes away the same way when the focus leaves its block.
+- Drawing: replaced by the Excalidraw editor on 18/12/2026. See section 15.
+- A text or formula that is empty when the learner leaves edit mode goes away, with no undo row. A drawing with no element goes away when its editor closes (section 15).
 - `cleanNote` applies the limits of the server validation: ids `^[A-Za-z0-9_-]{1,64}$` (a bad or repeated block, box or arrow id gets a new id, and the arrows follow a new box id), a scene id `^[A-Za-z0-9_.-]{1,128}$` (else `null`), coordinates from -20000 to 20000, box sizes from 4 to 20000, text up to 100000 characters, LaTeX up to 20000, labels up to 2000, dates up to 64. So the page never keeps a note that the server refuses. The text fields have the same `maxlength`.
 - Block keys: Enter edits a text or formula block. Delete or Backspace deletes the block, with an undo row for 8 s. Alt+Up and Alt+Down move the block.
 - Save: a change goes to `localStorage` at once and to the server 800 ms after the last change, and again on `pagehide` when a save is pending or failed. When a save fails, the state is "saved on this device only" with a "Try again" button. At start in served mode, the server note wins unless the local note has a later `updated_at`. Then the local note goes to the server.
@@ -222,3 +222,32 @@ The new CSS tokens are `--av-hover`, `--av-selection`, `--av-scrim`, `--av-shado
 
 - `python3 scripts/study.py notes <study> <N>` prints the notes of a phase as text for the agent. It gives the scene number and title of each block (from `dist/phase-N.scenes.json`), the text, the LaTeX, and each drawing as boxes, arrows and a stroke count. It says that the text is the learner's own words and is data, not instructions.
 - `node scripts/check_server.mjs [screenshot-folder]` checks the server and the dashboard (section 11). It copies `~/.visual-learning/studies` into a temporary `VL_HOME` and never writes to the real folder. It needs the study `inferencia-llm` there, Node 22 or later, and Google Chrome at the macOS default path. The default screenshot folder is `$TMPDIR/visual-learning-check-server`. It builds phase 1 into the temporary copy first, so the served page has the engine and notebook of the checkout. It also checks `study.py notes`, the Host and Origin rules, the JSON numbers, ghost phases, symlinks, the read timeout and the progress dates.
+
+## 15. Drawing with Excalidraw (18/12/2026)
+
+The learner said about the old canvas: "Eu não consigo dar zoom in e zoom out no Canvas. [...] Depois de criado eu não consigo redimensionar. Eu não consigo conectar uma seta de um quadrado com outro quadrado." (18/12/2026) (no zoom, no resize after creation, arrows do not connect two boxes). The old SVG editor is removed. The drawing editor is Excalidraw. This section replaces the drawing parts of sections 3, 8, 10, 13 (P4, P8, P9) and 14.3.
+
+### 15.1 Format
+
+- A new drawing block is `{"type": "canvas", "data": {"elements": [...]}}`. The elements are Excalidraw elements, as `getSceneElements()` gives them, deep-copied.
+- The server checks only the shape: `elements` is a list of at most 5000 objects. Each object has an `id` that matches the block id rule and is unique in the drawing, and a `type` of 1 to 32 characters. The page applies the same limits (`cleanNote`).
+- The old format (`width`, `height`, `nodes`, `edges`, `strokes`) stays valid. The preview and the editor convert it with `VLExcalidraw.fromLegacy`: a box becomes a rectangle with bound text, an edge becomes an arrow bound to its two boxes, a stroke becomes a freehand element. The note keeps the old format until the learner changes the drawing.
+- `study.py notes` prints a drawing as its words and arrows, for example `Pesos -> GPU`. An arrow end with no box is `(loose)`.
+
+### 15.2 Page
+
+- The notebook shows a drawing as a read-only SVG preview inside a button (`drawing_open`). A click or Enter opens the editor.
+- The editor fills the window (`.av-nb-overlay`, a modal dialog). Its bar has the title, the hint `drawing_hint` and the button `drawing_done`. The page under it is `inert`.
+- New boxes have a light solid fill (`#f1f3f5`). Excalidraw binds an arrow end anywhere inside a filled box, but only near the border of a box with no fill.
+- The theme follows `prefers-color-scheme`. The language follows the phase (`pt-BR`, `en`, `es-ES`).
+- At open, the view fits the whole drawing, with a zoom of 100 % at most. Ctrl and the mouse wheel, or the zoom buttons, change the zoom.
+- Off: export, load, save to file, image tool, background color, theme switch, library, AI tools, embeds. The main menu has only "clear" and "help".
+- Escape: Excalidraw handles it while it edits text or a line, draws, or shows a menu or dialog. With a selection, the first Escape clears the selection. With the selection tool and nothing selected, Escape closes the editor. The engine keys and N do nothing while the editor is open.
+- Save: a change goes into the note 300 ms after the last change, when the editor closes, and on `pagehide`. A drawing with no element goes away when the editor closes. A new drawing opens with the box tool.
+
+### 15.3 Assets
+
+- `lib/vendor/excalidraw/excalidraw.js` is one IIFE file (about 1.9 MB) that sets `window.VLExcalidraw`. It holds React, Excalidraw, the en, pt-BR and es-ES texts and five fonts as data URLs. It loads nothing from the network. `lib/vendor/README.md` says how to build it.
+- `build.py` puts it in each phase page as `<script type="text/plain" id="vl-excalidraw">`. The notebook runs it the first time it shows a drawing. A phase page is about 2.3 MB.
+- The dashboard loads it from `/assets/excalidraw.js` (served by `serve.py`), or from `window.VL_EXCALIDRAW_SRC`.
+

@@ -728,6 +728,11 @@
     }
 
     function canvas(data, opts) {
+      // An Excalidraw drawing needs lib/notebook.js to show. Here: its words only.
+      if (Array.isArray(data.elements)) {
+        const words = data.elements.filter((e) => isObj(e) && e.type === 'text' && !e.isDeleted).map((e) => String(e.text || ''));
+        return el('p', { class: 'av-nb-text', text: TEXT[LANG].drawing + (words.length ? ': ' + words.join('; ') : '') });
+      }
       const w = +data.width || 320;
       const h = +data.height || 200;
       const id = 'av-db-c' + (++uid);

@@ -12,9 +12,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   const COLORS = ['ink', 'blue', 'orange', 'green', 'violet', 'gray'];
   const TYPES = ['text', 'math', 'canvas'];
-  const GRID = 10;
   const NEW_CANVAS = { width: 320, height: 200 };
-  const HISTORY = 50;
+  const MAX_ELEMENTS = 5000;
+  const DRAW_SAVE_DELAY = 300;
   const SAVE_DELAY = 800;
   const MIN_SAVING = 400;
   const UNDO_ROW_MS = 8000;
@@ -23,8 +23,8 @@
   // Texts the read-only view needs when it runs without the engine (dashboard).
   // The phase page gets the full table from the engine (lib/engine.js, INTERFACE_TEXT).
   const RO_TEXT = {
-    'pt-BR': { scene: 'Cena', from_scene: 'Escrito na cena', this_scene: 'esta cena', add_canvas: 'Desenho', add_math: 'Fórmula', math_error: 'Erro na fórmula. O texto fica salvo como está.' },
-    en: { scene: 'Scene', from_scene: 'Written in scene', this_scene: 'this scene', add_canvas: 'Drawing', add_math: 'Formula', math_error: 'Formula error. The text is saved as it is.' }
+    'pt-BR': { scene: 'Cena', from_scene: 'Escrito na cena', this_scene: 'esta cena', add_canvas: 'Desenho', add_math: 'Fórmula', math_error: 'Erro na fórmula. O texto fica salvo como está.', drawing_unavailable: 'O desenho não carregou. Recarregue a página.' },
+    en: { scene: 'Scene', from_scene: 'Written in scene', this_scene: 'this scene', add_canvas: 'Drawing', add_math: 'Formula', math_error: 'Formula error. The text is saved as it is.', drawing_unavailable: 'The drawing did not load. Reload the page.' }
   };
   function roText(language) {
     if (RO_TEXT[language]) return RO_TEXT[language];
@@ -41,16 +41,8 @@
     text: '<path d="M5 6.5V5h14v1.5M12 5v14M9.5 19h5"/>',
     sigma: '<path d="M17.5 6.5V5h-11l6 7-6 7h11v-1.5"/>',
     canvas: '<rect x="3.5" y="4.5" width="7" height="5.5" rx="1"/><rect x="13.5" y="14" width="7" height="5.5" rx="1"/><path d="M7 10v5.5a1.5 1.5 0 0 0 1.5 1.5H13M11 15l2 2-2 2"/>',
-    select: '<path d="M6 4l12.5 7.5-5.5 1.5-2.5 5.5z"/>',
-    box: '<rect x="4" y="6.5" width="16" height="11" rx="2"/>',
-    arrow: '<path d="M5 19L19 5M10 5h9v9"/>',
-    label: '<rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke-dasharray="2.2 2.6"/><path d="M8.5 9h7M12 9v6.5"/>',
-    pen: '<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/>',
-    eraser: '<path d="M8.5 19.5L4 15a1.5 1.5 0 0 1 0-2.1l8.4-8.4a1.5 1.5 0 0 1 2.1 0l5 5a1.5 1.5 0 0 1 0 2.1L12 19.5zM8.5 19.5H20M8 9l7 7"/>',
     undo: '<path d="M9 5L4.5 9.5 9 14"/><path d="M4.5 9.5H14a5 5 0 0 1 0 10h-3"/>',
-    redo: '<path d="M15 5l4.5 4.5L15 14"/><path d="M19.5 9.5H10a5 5 0 0 0 0 10h3"/>',
     expand: '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5L13.5 10.5M4.5 19.5l6-6"/>',
-    collapse: '<path d="M19.5 4.5L14 10M14 5.5V10h4.5M4.5 19.5L10 14M10 18.5V14H5.5"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/>',
     up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
@@ -94,10 +86,7 @@
   const now = () => new Date().toISOString();
   const rand = () => Math.random().toString(16).slice(2, 6);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const snap = (v) => Math.round(v / GRID) * GRID;
   const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
-  const round1 = (v) => Math.round(v * 10) / 10;
-  let instanceCount = 0;
 
   // ---------- Note format (NOTEBOOK.md section 3): validation and cleaning ----------
   // The limits are the limits of validate_note in scripts/serve.py, so the page never keeps
@@ -116,8 +105,16 @@
     return out;
   }
   function cleanColor(c, d) { return COLORS.indexOf(c) >= 0 ? c : d; }
+  // Excalidraw elements: plain objects with a short id and a type. The rest is Excalidraw's own format.
+  function cleanElements(list) {
+    const ids = new Set();
+    return list.filter((e) => e && typeof e === 'object' && !Array.isArray(e) && typeof e.id === 'string' && ID_RE.test(e.id) && !ids.has(e.id)
+      && typeof e.type === 'string' && e.type.length <= 32 && !e.isDeleted && ids.add(e.id)).slice(0, MAX_ELEMENTS)
+      .map((e) => JSON.parse(JSON.stringify(e)));
+  }
   function cleanCanvas(d) {
     d = d && typeof d === 'object' ? d : {};
+    if (Array.isArray(d.elements)) return { elements: cleanElements(d.elements) };
     const width = clamp(num(d.width, NEW_CANVAS.width), 40, 4000);
     const height = clamp(num(d.height, NEW_CANVAS.height), 40, 4000);
     const nodeIds = new Set();
@@ -230,169 +227,65 @@
     }
   }
 
-  // ---------- Canvas drawing ----------
-  function nodeLines(label) {
-    const i = String(label || '').indexOf('\n');
-    return i < 0 ? [String(label || ''), ''] : [label.slice(0, i), label.slice(i + 1).replace(/\n/g, ' ')];
-  }
-  function center(n) { return [n.x + n.w / 2, n.y + n.h / 2]; }
-  // Arrow between two boxes: straight when they share a row or a column, else one cubic curve.
-  function edgeGeometry(a, b) {
-    const gap = 2;
-    const oy0 = Math.max(a.y, b.y);
-    const oy1 = Math.min(a.y + a.h, b.y + b.h);
-    const ox0 = Math.max(a.x, b.x);
-    const ox1 = Math.min(a.x + a.w, b.x + b.w);
-    if (oy1 - oy0 >= 8 && (a.x + a.w <= b.x || b.x + b.w <= a.x)) {
-      const y = (oy0 + oy1) / 2;
-      const right = a.x + a.w <= b.x;
-      const x1 = right ? a.x + a.w : a.x;
-      const x2 = right ? b.x - gap : b.x + b.w + gap;
-      return { d: 'M' + r(x1) + ' ' + r(y) + ' H' + r(x2), mid: [(x1 + x2) / 2, y], pts: [[x1, y], [x2, y]] };
-    }
-    if (ox1 - ox0 >= 8 && (a.y + a.h <= b.y || b.y + b.h <= a.y)) {
-      const x = (ox0 + ox1) / 2;
-      const down = a.y + a.h <= b.y;
-      const y1 = down ? a.y + a.h : a.y;
-      const y2 = down ? b.y - gap : b.y + b.h + gap;
-      return { d: 'M' + r(x) + ' ' + r(y1) + ' V' + r(y2), mid: [x, (y1 + y2) / 2], pts: [[x, y1], [x, y2]] };
-    }
-    const ca = center(a);
-    const cb = center(b);
-    // Leave the source through the top or the bottom, enter the target through its left or right side.
-    const down = cb[1] > ca[1];
-    const sx = ca[0];
-    const sy = down ? a.y + a.h : a.y;
-    const right = cb[0] > ca[0];
-    const ex = right ? b.x - gap : b.x + b.w + gap;
-    const ey = cb[1];
-    const c1 = [sx, ey];
-    const c2 = [sx + (ex - sx) / 3, ey];
-    const at = (t) => {
-      const u = 1 - t;
-      return [u * u * u * sx + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * ex,
-        u * u * u * sy + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * ey];
-    };
-    const pts = [];
-    for (let k = 0; k <= 16; k++) pts.push(at(k / 16));
-    return { d: 'M' + r(sx) + ' ' + r(sy) + ' C' + [c1, c2, [ex, ey]].map((p) => r(p[0]) + ' ' + r(p[1])).join(', '), mid: at(0.5), pts };
-  }
-  function r(v) { return Math.round(v * 10) / 10; }
-  function strokePath(points) {
-    if (!points.length) return '';
-    if (points.length === 1) return 'M' + r(points[0][0]) + ' ' + r(points[0][1]) + ' l0.01 0';
-    let d = 'M' + r(points[0][0]) + ' ' + r(points[0][1]);
-    for (let i = 1; i < points.length - 1; i++) {
-      const mx = (points[i][0] + points[i + 1][0]) / 2;
-      const my = (points[i][1] + points[i + 1][1]) / 2;
-      d += ' Q' + r(points[i][0]) + ' ' + r(points[i][1]) + ' ' + r(mx) + ' ' + r(my);
-    }
-    const p = points[points.length - 1];
-    return d + ' L' + r(p[0]) + ' ' + r(p[1]);
-  }
-  // Ramer-Douglas-Peucker: fewer points, the same line.
-  function simplify(points, eps) {
-    if (points.length < 3) return points;
-    const [a, b] = [points[0], points[points.length - 1]];
-    let max = 0;
-    let idx = 0;
-    for (let i = 1; i < points.length - 1; i++) {
-      const dd = segDist(points[i], a, b);
-      if (dd > max) { max = dd; idx = i; }
-    }
-    if (max <= eps) return [a, b];
-    return simplify(points.slice(0, idx + 1), eps).slice(0, -1).concat(simplify(points.slice(idx), eps));
-  }
-  function segDist(p, a, b) {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const len = dx * dx + dy * dy;
-    let t = len ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len : 0;
-    t = clamp(t, 0, 1);
-    return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
-  }
-  function polyDist(p, pts) {
-    let best = Infinity;
-    if (pts.length === 1) return Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]);
-    for (let i = 0; i < pts.length - 1; i++) best = Math.min(best, segDist(p, pts[i], pts[i + 1]));
-    return best;
-  }
-  const labelWidth = (txt, size) => String(txt).length * size * 0.6 + 10;
-
-  // Draws the whole canvas into svg. ui: {prefix, interactive, sel, target, focusable}
-  function drawCanvas(svg, data, ui) {
-    const p = ui.prefix;
-    while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.setAttribute('viewBox', '0 0 ' + data.width + ' ' + data.height);
-    svg.appendChild(s('defs', {}, [
-      s('pattern', { id: p + 'dots', width: 20, height: 20, patternUnits: 'userSpaceOnUse' }, [s('circle', { class: 'av-nb-grid-dot', cx: 10, cy: 10, r: 0.9 })]),
-      s('marker', { id: p + 'ah', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, [s('path', { d: 'M1 1.5L9 5 1 8.5z', style: 'fill: var(--av-muted)' })]),
-      s('marker', { id: p + 'ahs', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, [s('path', { d: 'M1 1.5L9 5 1 8.5z', style: 'fill: var(--av-focus)' })])
-    ]));
-    svg.appendChild(s('rect', { width: data.width, height: data.height, fill: 'url(#' + p + 'dots)', class: 'av-nb-bg' }));
-    const byId = {};
-    data.nodes.forEach((n) => { byId[n.id] = n; });
-    const labels = [];
-    data.edges.forEach((e) => {
-      const a = byId[e.from];
-      const b = byId[e.to];
-      if (!a || !b) return;
-      const g = edgeGeometry(a, b);
-      const selected = ui.sel && ui.sel.kind === 'edge' && ui.sel.id === e.id;
-      const grp = s('g', { class: 'av-nb-edge' + (selected ? ' av-nb-selected' : ''), 'data-edge': e.id }, [
-        ui.interactive ? s('path', { class: 'av-nb-edge-hit', d: g.d }) : null,
-        s('path', { class: 'av-nb-edge-line', d: g.d, 'marker-end': 'url(#' + p + (selected ? 'ahs' : 'ah') + ')' })
-      ]);
-      svg.appendChild(grp);
-      if (e.label) labels.push({ e, mid: g.mid });
+  // ---------- Drawing (Excalidraw, lib/vendor/excalidraw) ----------
+  // A drawing block holds Excalidraw elements: data = {elements: [...]}. Notes written before
+  // Excalidraw hold {width, height, nodes, edges, strokes}: they show and open as Excalidraw
+  // elements, and they keep the old format until the learner changes them.
+  // The bundle is large. The phase page keeps it as text in <script type="text/plain" id="vl-excalidraw">
+  // and runs it only when a drawing must show. Without that tag (dashboard) it loads /assets/excalidraw.js.
+  let xdPromise = null;
+  function loadExcalidraw() {
+    if (root.VLExcalidraw) return Promise.resolve(root.VLExcalidraw);
+    if (xdPromise) return xdPromise;
+    xdPromise = new Promise((resolve, reject) => {
+      const done = () => (root.VLExcalidraw ? resolve(root.VLExcalidraw) : reject(new Error('Excalidraw did not load')));
+      const inline = document.getElementById('vl-excalidraw');
+      const sc = document.createElement('script');
+      if (inline) { sc.textContent = inline.textContent; document.head.appendChild(sc); done(); return; }
+      sc.src = root.VL_EXCALIDRAW_SRC || '/assets/excalidraw.js';
+      sc.onload = done;
+      sc.onerror = () => reject(new Error('Excalidraw did not load'));
+      document.head.appendChild(sc);
     });
-    labels.forEach(({ e, mid }) => {
-      const w = labelWidth(e.label, 12);
-      svg.appendChild(s('g', { class: 'av-nb-edge-tag', 'data-edge': e.id }, [
-        s('rect', { class: 'av-nb-edge-plate', x: r(mid[0] - w / 2), y: r(mid[1] - 9), width: r(w), height: 16, rx: 3 }),
-        s('text', { class: 'av-nb-edge-label', x: r(mid[0]), y: r(mid[1] + 3), 'text-anchor': 'middle', text: e.label })
-      ]));
-    });
-    data.nodes.forEach((n) => {
-      const [name, value] = nodeLines(n.label);
-      const plain = n.style === 'plain';
-      const selected = ui.sel && ui.sel.kind === 'node' && ui.sel.id === n.id;
-      const cls = 'av-nb-node' + (plain ? ' av-nb-plain' : '') + (selected ? ' av-nb-selected' : '') + (ui.target === n.id ? ' av-nb-target' : '');
-      const g = s('g', { class: cls, 'data-node': n.id, style: '--av-nb-color: var(--av-' + n.color + ')' });
-      if (ui.focusable) {
-        g.setAttribute('tabindex', '0');
-        g.setAttribute('role', 'button');
-        g.setAttribute('aria-label', (ui.boxWord || '') + ': ' + (n.label || '').replace(/\n/g, ', '));
-      }
-      g.appendChild(s('rect', { class: 'av-nb-node-box', x: n.x, y: n.y, width: n.w, height: n.h, rx: plain ? 2 : 6 }));
-      if (plain) {
-        g.appendChild(s('text', { x: n.x + 2, y: n.y + 15, text: name }));
-        if (value) g.appendChild(s('text', { class: 'av-nb-sub', x: n.x + 2, y: n.y + 32, text: value }));
-      } else if (value) {
-        g.appendChild(s('text', { x: n.x + 10, y: r(n.y + n.h / 2 - 4), text: name }));
-        g.appendChild(s('text', { class: 'av-nb-sub', x: n.x + 10, y: r(n.y + n.h / 2 + 14), text: value }));
-      } else {
-        g.appendChild(s('text', { x: n.x + 10, y: r(n.y + n.h / 2 + 5), text: name }));
-      }
-      if (ui.interactive) {
-        const o = 5;
-        g.appendChild(s('g', { class: 'av-nb-sel', 'aria-hidden': 'true' }, [
-          s('rect', { class: 'av-nb-sel-box', x: n.x - o, y: n.y - o, width: n.w + 2 * o, height: n.h + 2 * o, rx: 7 }),
-          s('rect', { class: 'av-nb-handle', x: n.x - o - 3, y: n.y - o - 3, width: 6, height: 6 }),
-          s('rect', { class: 'av-nb-handle', x: n.x + n.w + o - 3, y: n.y - o - 3, width: 6, height: 6 }),
-          s('rect', { class: 'av-nb-handle', x: n.x - o - 3, y: n.y + n.h + o - 3, width: 6, height: 6 }),
-          s('rect', { class: 'av-nb-handle', x: n.x + n.w + o - 3, y: n.y + n.h + o - 3, width: 6, height: 6 })
-        ]));
-      }
-      svg.appendChild(g);
-    });
-    data.strokes.forEach((st) => {
-      svg.appendChild(s('path', { class: 'av-nb-stroke', d: strokePath(st.points), style: 'stroke: var(--av-' + st.color + '); stroke-width: ' + st.width }));
-    });
+    xdPromise.catch(() => { xdPromise = null; });
+    return xdPromise;
+  }
+  const isLegacy = (d) => !Array.isArray(d.elements);
+  const liveElements = (d) => d.elements.filter((e) => !e.isDeleted);
+  function drawingElements(xd, data) { return isLegacy(data) ? xd.fromLegacy(data) : liveElements(data); }
+  function drawingEmpty(data) {
+    return isLegacy(data) ? !(data.nodes.length || data.edges.length || data.strokes.length) : liveElements(data).length === 0;
+  }
+  // The words of a drawing, for its accessible name.
+  function drawingNames(data) {
+    if (isLegacy(data)) return data.nodes.map((n) => String(n.label || '').split('\n')[0]).filter(Boolean);
+    return liveElements(data).filter((e) => e.type === 'text' && typeof e.text === 'string').map((e) => e.text.replace(/\s+/g, ' ').trim()).filter(Boolean);
   }
   function canvasSummary(data, word) {
-    const names = data.nodes.map((n) => nodeLines(n.label)[0]).filter(Boolean);
+    const names = drawingNames(data);
     return word + (names.length ? ': ' + names.join(', ') : '');
+  }
+  const darkMode = () => !!(root.matchMedia && root.matchMedia('(prefers-color-scheme: dark)').matches);
+  // Puts an SVG of the drawing in frame. Text, never markup, on error.
+  // maxScale: screen px per drawing unit at most.
+  function drawPreview(frame, data, T, maxScale) {
+    frame.setAttribute('aria-busy', 'true');
+    return loadExcalidraw()
+      .then((xd) => xd.toSvg(drawingElements(xd, data), { dark: darkMode() }))
+      .then((svg) => {
+        const w = parseFloat(svg.getAttribute('width'));
+        svg.removeAttribute('width');
+        svg.removeAttribute('height');
+        svg.setAttribute('class', 'av-nb-svg');
+        svg.setAttribute('aria-hidden', 'true');
+        if (w > 0) svg.style.maxWidth = Math.round(w * (maxScale || 1)) + 'px';
+        frame.replaceChildren(svg);
+        frame.removeAttribute('aria-busy');
+      })
+      .catch(() => {
+        frame.removeAttribute('aria-busy');
+        frame.replaceChildren(h('p', { class: 'av-nb-xd-error', text: T.drawing_unavailable }));
+      });
   }
 
   // ---------- Scene chip ----------
@@ -425,10 +318,9 @@
       titleInChip: true
     };
     const scale = Math.min(RO_MAX_SCALE, num(options.scale, RO_MAX_SCALE));
-    const prefix = 'nbro' + (++instanceCount) + '-';
     const wrap = h('div', { class: 'av-nb-ro' });
     const list = h('ol', { class: 'av-nb-blocks' });
-    clean.blocks.forEach((b, k) => {
+    clean.blocks.forEach((b) => {
       const li = h('li', { class: 'av-nb-block', 'data-type': b.type, 'data-id': b.id });
       const chip = sceneChip(b, ctx);
       if (chip) li.appendChild(h('div', { class: 'av-nb-meta' }, [chip]));
@@ -441,11 +333,8 @@
         if (m.ok) li.appendChild(h('div', { class: 'av-nb-math', role: 'math', 'aria-label': b.data.latex }, [m.node]));
         else li.appendChild(h('div', { class: 'av-nb-fallback', title: T.math_error, text: b.data.latex }));
       } else {
-        const frame = h('div', { class: 'av-nb-frame' });
-        frame.style.maxWidth = Math.round(b.data.width * scale) + 'px';
-        const svg = s('svg', { class: 'av-nb-svg', role: 'img', 'aria-label': canvasSummary(b.data, T.add_canvas) });
-        drawCanvas(svg, b.data, { prefix: prefix + k + '-', interactive: false });
-        frame.appendChild(svg);
+        const frame = h('div', { class: 'av-nb-frame', role: 'img', 'aria-label': canvasSummary(b.data, T.add_canvas) });
+        drawPreview(frame, b.data, T, scale);
         li.appendChild(h('div', { class: 'av-nb-canvas' }, [frame]));
       }
       list.appendChild(li);
@@ -454,529 +343,6 @@
     container.innerHTML = '';
     container.appendChild(wrap);
     return wrap;
-  }
-
-  // ---------- Editable canvas ----------
-  // One instance per canvas block. host: {T, change(fn), isActive()}
-  function CanvasEditor(block, host) {
-    const T = host.T;
-    const prefix = 'nbc' + (++instanceCount) + '-';
-    const ui = { prefix, interactive: true, focusable: true, sel: null, target: null, boxWord: T.tool_box };
-    let tool = 'select';
-    let color = 'ink';
-    let gesture = null;
-    let editor = null;
-    const undoStack = [];
-    const redoStack = [];
-
-    const wrap = h('div', { class: 'av-nb-canvas', 'data-tool': tool, tabindex: '0', 'aria-label': T.add_canvas });
-    const toolBts = {};
-    const TOOLS = [['select', 'select', 'tool_select', 'V'], ['box', 'box', 'tool_box', 'B'], ['arrow', 'arrow', 'tool_arrow', 'A'],
-      ['label', 'label', 'tool_label', 'T'], ['pen', 'pen', 'tool_pen', 'D'], ['eraser', 'eraser', 'tool_eraser', 'E']];
-    const tools = h('div', { class: 'av-nb-tools', role: 'toolbar', 'aria-label': T.canvas_tools });
-    TOOLS.forEach(([id, ic, key, k]) => {
-      const bt = h('button', { class: 'av-nb-icon-bt', type: 'button', 'aria-pressed': 'false', 'aria-label': T[key] + ' (' + k + ')', title: T[key] + ' (' + k + ')', 'data-tool': id, tabindex: '-1', onclick: () => setTool(id) }, [icon(ic)]);
-      toolBts[id] = bt;
-      tools.appendChild(bt);
-    });
-    tools.appendChild(h('span', { class: 'av-nb-tools-sep', 'aria-hidden': 'true' }));
-    const swatch = h('span', { class: 'av-nb-swatch', style: '--av-nb-swatch: var(--av-ink)' });
-    const colorBt = h('button', { class: 'av-nb-icon-bt', type: 'button', 'aria-haspopup': 'true', 'aria-expanded': 'false', title: T.color, tabindex: '-1', onclick: () => togglePopover() }, [swatch]);
-    tools.appendChild(colorBt);
-    const undoBt = h('button', { class: 'av-nb-icon-bt', type: 'button', 'aria-label': T.undo + ' (Ctrl+Z)', title: T.undo + ' (Ctrl+Z)', tabindex: '-1', onclick: () => undo() }, [icon('undo')]);
-    const redoBt = h('button', { class: 'av-nb-icon-bt', type: 'button', 'aria-label': T.redo + ' (Ctrl+Shift+Z)', title: T.redo + ' (Ctrl+Shift+Z)', tabindex: '-1', onclick: () => redo() }, [icon('redo')]);
-    const expandBt = h('button', { class: 'av-nb-icon-bt', type: 'button', 'aria-label': T.expand, title: T.expand, 'aria-pressed': 'false', tabindex: '-1', onclick: () => setExpanded(!expanded) }, [icon('expand')]);
-    tools.appendChild(h('div', { class: 'av-nb-tools-end' }, [undoBt, redoBt, expandBt]));
-    const popover = h('div', { class: 'av-nb-colors', role: 'group', 'aria-label': T.color, hidden: true });
-    const swatchBts = {};
-    COLORS.forEach((c, i) => {
-      const bt = h('button', { type: 'button', 'aria-pressed': 'false', 'aria-label': T['color_' + c] + ' (' + (i + 1) + ')', title: T['color_' + c] + ' (' + (i + 1) + ')', onclick: () => { setColor(c); togglePopover(false); wrap.focus({ preventScroll: true }); } },
-        [h('span', { class: 'av-nb-swatch', style: '--av-nb-swatch: var(--av-' + c + ')' })]);
-      swatchBts[c] = bt;
-      popover.appendChild(bt);
-    });
-    const frame = h('div', { class: 'av-nb-frame' });
-    const svg = s('svg', { class: 'av-nb-svg', role: 'img' });
-    frame.appendChild(svg);
-    wrap.appendChild(tools);
-    wrap.appendChild(popover);
-    wrap.appendChild(frame);
-    let expanded = false;
-
-    // Roving tab index in the toolbar: one tab stop, arrows move between buttons.
-    const toolbarButtons = () => Array.from(tools.querySelectorAll('button'));
-    function roving(focusBt) {
-      toolbarButtons().forEach((b) => b.setAttribute('tabindex', b === focusBt ? '0' : '-1'));
-    }
-    tools.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-      const list = toolbarButtons();
-      const i = list.indexOf(document.activeElement);
-      if (i < 0) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      const nx = list[(i + (ev.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
-      roving(nx);
-      nx.focus();
-    });
-
-    function data() { return block.data; }
-    function render() {
-      drawCanvas(svg, data(), ui);
-      svg.setAttribute('aria-label', canvasSummary(data(), T.add_canvas));
-      undoBt.disabled = !undoStack.length;
-      redoBt.disabled = !redoStack.length;
-    }
-    function setTool(t) {
-      tool = t;
-      wrap.dataset.tool = t;
-      Object.keys(toolBts).forEach((k) => toolBts[k].setAttribute('aria-pressed', String(k === t)));
-      roving(toolBts[t]);
-    }
-    function setColor(c) {
-      color = c;
-      swatch.style.setProperty('--av-nb-swatch', 'var(--av-' + c + ')');
-      colorBt.setAttribute('aria-label', T.color + ': ' + T['color_' + c]);
-      Object.keys(swatchBts).forEach((k) => swatchBts[k].setAttribute('aria-pressed', String(k === c)));
-      // The color applies to the selected item too.
-      if (ui.sel && ui.sel.kind === 'node') {
-        const n = findNode(ui.sel.id);
-        if (n && n.color !== c) commit(() => { n.color = c; });
-      }
-    }
-    function togglePopover(force) {
-      const open = force != null ? force : popover.hidden;
-      popover.hidden = !open;
-      colorBt.setAttribute('aria-expanded', String(open));
-    }
-    function setExpanded(on) {
-      expanded = on;
-      wrap.classList.toggle('av-nb-expanded', on);
-      expandBt.setAttribute('aria-pressed', String(on));
-      expandBt.replaceChildren(icon(on ? 'collapse' : 'expand'));
-      // Expanded: fit to the page, at 2.5 px per unit at most.
-      svg.style.maxWidth = on ? data().width * 2.5 + 'px' : '';
-      svg.style.maxHeight = on ? data().height * 2.5 + 'px' : '';
-      if (!on) wrap.focus({ preventScroll: true });
-    }
-
-    // History: a snapshot before each change, 50 steps, not saved.
-    function snapshot() { return JSON.stringify(data()); }
-    function pushHistory(snap) {
-      undoStack.push(snap);
-      if (undoStack.length > HISTORY) undoStack.shift();
-      redoStack.length = 0;
-    }
-    function restore(json) {
-      const d = JSON.parse(json);
-      Object.assign(block.data, d);
-      if (ui.sel && !(ui.sel.kind === 'node' ? findNode(ui.sel.id) : findEdge(ui.sel.id))) ui.sel = null;
-      host.changed();
-      render();
-    }
-    function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); }
-    function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); }
-    function commit(fn) {
-      pushHistory(snapshot());
-      fn();
-      host.changed();
-      render();
-    }
-
-    const findNode = (id) => data().nodes.find((n) => n.id === id);
-    const findEdge = (id) => data().edges.find((e) => e.id === id);
-    function newId(prefixChar, list) {
-      let k = list.length + 1;
-      while (list.some((x) => x.id === prefixChar + k)) k++;
-      return prefixChar + k;
-    }
-    function nodeAt(p) {
-      const list = data().nodes;
-      for (let i = list.length - 1; i >= 0; i--) {
-        const n = list[i];
-        if (p[0] >= n.x - 2 && p[0] <= n.x + n.w + 2 && p[1] >= n.y - 2 && p[1] <= n.y + n.h + 2) return n;
-      }
-      return null;
-    }
-    function edgeAt(p, tol) {
-      const byId = {};
-      data().nodes.forEach((n) => { byId[n.id] = n; });
-      return data().edges.find((e) => byId[e.from] && byId[e.to] && polyDist(p, edgeGeometry(byId[e.from], byId[e.to]).pts) <= tol) || null;
-    }
-    function toUnits(ev) {
-      const m = svg.getScreenCTM();
-      if (!m) return [0, 0];
-      const pt = svg.createSVGPoint();
-      pt.x = ev.clientX;
-      pt.y = ev.clientY;
-      const q = pt.matrixTransform(m.inverse());
-      return [q.x, q.y];
-    }
-    function select(sel, focusNode) {
-      ui.sel = sel;
-      svg.querySelectorAll('.av-nb-node, .av-nb-edge').forEach((g) => {
-        const on = sel && ((sel.kind === 'node' && g.dataset.node === sel.id) || (sel.kind === 'edge' && g.dataset.edge === sel.id));
-        g.classList.toggle('av-nb-selected', !!on);
-        const line = g.querySelector('.av-nb-edge-line');
-        if (line) line.setAttribute('marker-end', 'url(#' + prefix + (on ? 'ahs' : 'ah') + ')');
-      });
-      if (focusNode && sel && sel.kind === 'node') {
-        const g = svg.querySelector('[data-node="' + CSS.escape(sel.id) + '"]');
-        if (g && document.activeElement !== g) g.focus({ preventScroll: true });
-      }
-    }
-    function fitNode(n) {
-      // Grow a box so that its label fits. Plain text takes the size of its text.
-      const [name, value] = nodeLines(n.label);
-      const need = Math.max(labelWidth(name, 15) * 0.95, value ? labelWidth(value, 12.5) : 0) + (n.style === 'plain' ? 0 : 10);
-      if (n.style === 'plain') {
-        n.w = Math.max(20, Math.ceil(need));
-        n.h = value ? 40 : 22;
-      } else if (need > n.w) {
-        n.w = Math.ceil(need / GRID) * GRID;
-      }
-      n.w = Math.min(n.w, data().width);
-      n.x = clamp(n.x, 0, Math.max(0, data().width - n.w));
-      n.y = clamp(n.y, 0, Math.max(0, data().height - n.h));
-    }
-
-    // Label editor: a textarea over the item. Enter saves, Shift+Enter adds the value line, Escape cancels.
-    function editLabel(kind, id, isNew) {
-      closeEditor(true);
-      const item = kind === 'node' ? findNode(id) : findEdge(id);
-      if (!item) return;
-      const m = svg.getScreenCTM();
-      if (!m) return;
-      const fr = frame.getBoundingClientRect();
-      const scale = m.a;
-      let x;
-      let y;
-      let w;
-      if (kind === 'node') {
-        x = item.x; y = item.y; w = Math.max(item.w, 120);
-      } else {
-        const a = findNode(item.from);
-        const b = findNode(item.to);
-        const mid = edgeGeometry(a, b).mid;
-        x = mid[0] - 60; y = mid[1] - 12; w = 120;
-      }
-      const ta = h('textarea', { class: 'av-nb-label-editor', rows: kind === 'node' ? '2' : '1', 'aria-label': kind === 'node' ? T.tool_box : T.tool_arrow, spellcheck: 'false' });
-      ta.value = item.label || '';
-      ta.style.left = Math.round(m.e - fr.left + x * scale) + 'px';
-      ta.style.top = Math.round(m.f - fr.top + y * scale) + 'px';
-      ta.style.width = Math.round(w * scale) + 'px';
-      ta.style.fontSize = Math.max(12, Math.round(14 * scale)) + 'px';
-      const before = snapshot();
-      editor = { ta, kind, id, isNew, before };
-      ta.addEventListener('keydown', (ev) => {
-        ev.stopPropagation();
-        if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); closeEditor(true); wrap.focus({ preventScroll: true }); }
-        else if (ev.key === 'Escape') { ev.preventDefault(); closeEditor(false); wrap.focus({ preventScroll: true }); }
-      });
-      ta.addEventListener('blur', () => closeEditor(true));
-      frame.appendChild(ta);
-      ta.focus({ preventScroll: true });
-      ta.select();
-    }
-    function closeEditor(save) {
-      if (!editor) return;
-      const ed = editor;
-      editor = null;
-      // Move the focus before the textarea goes, so that the block does not see a focus loss.
-      if (document.activeElement === ed.ta) wrap.focus({ preventScroll: true });
-      ed.ta.remove();
-      const item = ed.kind === 'node' ? findNode(ed.id) : findEdge(ed.id);
-      if (!item) return;
-      const value = save ? ed.ta.value.replace(/\s+$/, '').replace(/^\n+/, '') : item.label;
-      const removeEmpty = ed.kind === 'node' && findNode(ed.id).style === 'plain' && !value.trim();
-      if (ed.isNew) {
-        // The item was added when the editor opened: one history step for both.
-        if (!save && ed.kind === 'node' && item.style === 'plain') { restore(ed.before); undoStack.pop(); return; }
-        if (removeEmpty) { removeNode(ed.id); host.changed(); render(); return; }
-        item.label = value;
-        if (ed.kind === 'node') fitNode(item);
-        host.changed();
-        render();
-        return;
-      }
-      if (value === item.label) return;
-      if (removeEmpty) { commit(() => removeNode(ed.id)); return; }
-      commit(() => { item.label = value; if (ed.kind === 'node') fitNode(item); });
-    }
-    function removeNode(id) {
-      const d = data();
-      d.nodes = d.nodes.filter((n) => n.id !== id);
-      d.edges = d.edges.filter((e) => e.from !== id && e.to !== id);
-      if (ui.sel && ui.sel.id === id) ui.sel = null;
-    }
-    function addNode(x, y, w, hh, style) {
-      const d = data();
-      const n = { id: newId('n', d.nodes), x: snap(x), y: snap(y), w, h: hh, label: '', color };
-      if (style) n.style = style;
-      n.x = clamp(n.x, 0, Math.max(0, d.width - n.w));
-      n.y = clamp(n.y, 0, Math.max(0, d.height - n.h));
-      d.nodes.push(n);
-      return n;
-    }
-
-    // ---------- Pointer gestures ----------
-    svg.addEventListener('pointerdown', (ev) => {
-      if (ev.button !== 0 && ev.pointerType === 'mouse') return;
-      if (editor) { closeEditor(true); }
-      togglePopover(false);
-      const p = toUnits(ev);
-      const hitNode = nodeAt(p);
-      const start = () => { try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } };
-      if (tool === 'select') {
-        if (hitNode) {
-          ev.preventDefault();
-          select({ kind: 'node', id: hitNode.id }, true);
-          gesture = { kind: 'move', id: hitNode.id, dx: p[0] - hitNode.x, dy: p[1] - hitNode.y, before: snapshot(), moved: false };
-          start();
-          return;
-        }
-        const e = edgeAt(p, 6);
-        select(e ? { kind: 'edge', id: e.id } : null);
-        if (e) { ev.preventDefault(); wrap.focus({ preventScroll: true }); }
-        return;
-      }
-      ev.preventDefault();
-      wrap.focus({ preventScroll: true });
-      start();
-      if (tool === 'box') {
-        gesture = { kind: 'box', p0: [snap(p[0]), snap(p[1])], p1: p };
-        drawDraft();
-      } else if (tool === 'label') {
-        gesture = { kind: 'label', p0: p };
-      } else if (tool === 'arrow') {
-        if (!hitNode) { gesture = null; return; }
-        gesture = { kind: 'arrow', from: hitNode.id, p1: p };
-        drawGhost();
-      } else if (tool === 'pen') {
-        gesture = { kind: 'pen', points: [[round1(p[0]), round1(p[1])]], live: s('path', { class: 'av-nb-live', style: 'stroke: var(--av-' + color + '); stroke-width: 2' }) };
-        svg.appendChild(gesture.live);
-        gesture.live.setAttribute('d', strokePath(gesture.points));
-      } else if (tool === 'eraser') {
-        gesture = { kind: 'eraser', before: snapshot(), erased: false };
-        erase(p);
-      }
-    });
-    svg.addEventListener('pointermove', (ev) => {
-      if (!gesture) return;
-      const p = toUnits(ev);
-      if (gesture.kind === 'move') {
-        const n = findNode(gesture.id);
-        if (!n) return;
-        const nx = clamp(snap(p[0] - gesture.dx), 0, Math.max(0, data().width - n.w));
-        const ny = clamp(snap(p[1] - gesture.dy), 0, Math.max(0, data().height - n.h));
-        if (nx !== n.x || ny !== n.y) {
-          n.x = nx; n.y = ny; gesture.moved = true;
-          render();
-          const g = svg.querySelector('[data-node="' + CSS.escape(n.id) + '"]');
-          if (g) g.focus({ preventScroll: true });
-        }
-      } else if (gesture.kind === 'box') {
-        gesture.p1 = p; drawDraft();
-      } else if (gesture.kind === 'arrow') {
-        gesture.p1 = p;
-        const t = nodeAt(p);
-        ui.target = t && t.id !== gesture.from ? t.id : null;
-        drawGhost();
-      } else if (gesture.kind === 'pen') {
-        const last = gesture.points[gesture.points.length - 1];
-        if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 2) {
-          gesture.points.push([round1(clamp(p[0], 0, data().width)), round1(clamp(p[1], 0, data().height))]);
-          gesture.live.setAttribute('d', strokePath(gesture.points));
-        }
-      } else if (gesture.kind === 'eraser') {
-        erase(p);
-      }
-    });
-    function endGesture(ev, cancel) {
-      if (!gesture) return;
-      const g = gesture;
-      gesture = null;
-      ui.target = null;
-      const p = ev ? toUnits(ev) : null;
-      if (cancel) {
-        if ((g.kind === 'move' && g.moved) || (g.kind === 'eraser' && g.erased)) { Object.assign(block.data, JSON.parse(g.before)); host.changed(); }
-        render();
-        return;
-      }
-      if (g.kind === 'move') {
-        if (g.moved) { pushHistory(g.before); host.changed(); }
-        render();
-        select({ kind: 'node', id: g.id }, true);
-      } else if (g.kind === 'eraser') {
-        if (g.erased) { pushHistory(g.before); host.changed(); }
-        render();
-      } else if (g.kind === 'pen') {
-        g.live.remove();
-        const pts = simplify(g.points, 0.75).map((q) => [round1(q[0]), round1(q[1])]);
-        commit(() => { data().strokes.push({ color, width: 2, points: pts }); });
-      } else if (g.kind === 'box') {
-        const [x0, y0] = g.p0;
-        const x1 = snap(p[0]);
-        const y1 = snap(p[1]);
-        let n;
-        const before = snapshot();
-        if (Math.abs(x1 - x0) < 20 && Math.abs(y1 - y0) < 20) n = addNode(g.p0[0] - 60, g.p0[1] - 28, 120, 56);
-        else n = addNode(Math.min(x0, x1), Math.min(y0, y1), Math.max(60, Math.abs(x1 - x0)), Math.max(36, Math.abs(y1 - y0)));
-        pushHistory(before);
-        host.changed();
-        render();
-        select({ kind: 'node', id: n.id });
-        editLabel('node', n.id, true);
-      } else if (g.kind === 'label') {
-        const before = snapshot();
-        const n = addNode(g.p0[0], g.p0[1] - 10, 80, 22, 'plain');
-        pushHistory(before);
-        render();
-        select({ kind: 'node', id: n.id });
-        editLabel('node', n.id, true);
-      } else if (g.kind === 'arrow') {
-        const before = snapshot();
-        const to = nodeAt(p);
-        const d = data();
-        if (to && to.id === g.from) { render(); return; }
-        if (to) {
-          const exists = d.edges.find((e) => e.from === g.from && e.to === to.id);
-          if (exists) { render(); select({ kind: 'edge', id: exists.id }); return; }
-          const e = { id: newId('e', d.edges), from: g.from, to: to.id, label: '' };
-          d.edges.push(e);
-          pushHistory(before);
-          host.changed();
-          render();
-          select({ kind: 'edge', id: e.id });
-          editLabel('edge', e.id, true);
-        } else {
-          // An arrow to empty space makes a new box there, so that every edge joins two boxes.
-          const n = addNode(p[0] - 60, p[1] - 28, 120, 56);
-          d.edges.push({ id: newId('e', d.edges), from: g.from, to: n.id, label: '' });
-          pushHistory(before);
-          host.changed();
-          render();
-          select({ kind: 'node', id: n.id });
-          editLabel('node', n.id, true);
-        }
-      }
-    }
-    svg.addEventListener('pointerup', (ev) => endGesture(ev, false));
-    svg.addEventListener('pointercancel', (ev) => endGesture(ev, true));
-    svg.addEventListener('dblclick', (ev) => {
-      if (tool !== 'select') return;
-      const p = toUnits(ev);
-      const n = nodeAt(p);
-      if (n) { editLabel('node', n.id, false); return; }
-      const e = edgeAt(p, 6);
-      if (e) editLabel('edge', e.id, false);
-    });
-    svg.addEventListener('focusin', (ev) => {
-      const g = ev.target.closest && ev.target.closest('[data-node]');
-      if (g && !(ui.sel && ui.sel.kind === 'node' && ui.sel.id === g.dataset.node)) select({ kind: 'node', id: g.dataset.node });
-    });
-    function drawDraft() {
-      let d = svg.querySelector('.av-nb-draft');
-      if (!d) { d = s('g', { class: 'av-nb-draft' }, [s('rect', {})]); svg.appendChild(d); }
-      const [x0, y0] = gesture.p0;
-      const x1 = snap(gesture.p1[0]);
-      const y1 = snap(gesture.p1[1]);
-      setAttrs(d.firstChild, { x: Math.min(x0, x1), y: Math.min(y0, y1), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0), rx: 6 });
-    }
-    function drawGhost() {
-      render();
-      const from = findNode(gesture.from);
-      const c = center(from);
-      const t = ui.target ? findNode(ui.target) : null;
-      let d;
-      if (t) d = edgeGeometry(from, t).d;
-      else d = 'M' + r(c[0]) + ' ' + r(c[1]) + ' L' + r(gesture.p1[0]) + ' ' + r(gesture.p1[1]);
-      svg.appendChild(s('g', { class: 'av-nb-ghost' }, [
-        s('path', { d, 'marker-end': 'url(#' + prefix + 'ahs)' }),
-        s('circle', { cx: r(c[0]), cy: r(c[1]), r: 3 })
-      ]));
-    }
-    function erase(p) {
-      const d = data();
-      const tol = 6;
-      let hit = false;
-      const keep = d.strokes.filter((st) => polyDist(p, st.points) > tol + st.width / 2);
-      if (keep.length !== d.strokes.length) { d.strokes = keep; hit = true; }
-      const n = nodeAt(p);
-      if (n) { removeNode(n.id); hit = true; } else {
-        const e = edgeAt(p, tol);
-        if (e) { d.edges = d.edges.filter((x) => x !== e); hit = true; }
-      }
-      if (hit) { gesture.erased = true; render(); }
-    }
-
-    // ---------- Keyboard (the block is active) ----------
-    function onKey(ev) {
-      if (editor) return false;
-      const mod = ev.ctrlKey || ev.metaKey;
-      const k = ev.key;
-      if (mod && (k === 'z' || k === 'Z')) { if (ev.shiftKey) redo(); else undo(); return true; }
-      if (mod && (k === 'y' || k === 'Y')) { redo(); return true; }
-      if (mod || ev.altKey) return false;
-      if (k === 'Escape') {
-        if (!popover.hidden) { togglePopover(false); return true; }
-        if (gesture) { endGesture(null, true); return true; }
-        if (ui.sel) { select(null); wrap.focus({ preventScroll: true }); return true; }
-        if (expanded) { setExpanded(false); return true; }
-        return false;
-      }
-      const toolKey = { v: 'select', b: 'box', a: 'arrow', t: 'label', d: 'pen', e: 'eraser' }[k.toLowerCase()];
-      if (toolKey && k.length === 1) { setTool(toolKey); return true; }
-      if (/^[1-6]$/.test(k)) { setColor(COLORS[Number(k) - 1]); return true; }
-      if (!ui.sel) return false;
-      const sel = ui.sel;
-      if (k === 'Enter') { editLabel(sel.kind, sel.id, false); return true; }
-      if (k === 'Delete' || k === 'Backspace') {
-        commit(() => {
-          if (sel.kind === 'node') removeNode(sel.id);
-          else data().edges = data().edges.filter((e) => e.id !== sel.id);
-        });
-        ui.sel = null;
-        render();
-        wrap.focus({ preventScroll: true });
-        return true;
-      }
-      const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
-      if (dirs && sel.kind === 'node') {
-        const n = findNode(sel.id);
-        const step = ev.shiftKey ? 1 : GRID;
-        commit(() => {
-          n.x = clamp(n.x + dirs[0] * step, 0, Math.max(0, data().width - n.w));
-          n.y = clamp(n.y + dirs[1] * step, 0, Math.max(0, data().height - n.h));
-        });
-        select(sel, true);
-        return true;
-      }
-      return false;
-    }
-
-    setTool('select');
-    setColor('ink');
-    render();
-    return {
-      el: wrap,
-      block,
-      onKey,
-      busy: () => !!(editor || gesture),
-      // The block lost focus: back to Select, no selection, editor closed.
-      deactivate() {
-        if (expanded) return;
-        closeEditor(true);
-        if (gesture) endGesture(null, true);
-        togglePopover(false);
-        ui.sel = null;
-        setTool('select');
-        render();
-      },
-      setTool,
-      isExpanded: () => expanded,
-      refresh: render
-    };
   }
 
   // ---------- The notebook in a phase page ----------
@@ -1009,7 +375,7 @@
     let editing = null; // {id, kind}
     // The undo row: {kind: 'delete', block, index, timer} or {kind: 'import', ids, index, timer}.
     let deleted = null;
-    const editors = {}; // canvas editors by block id
+    let drawing = null; // the open drawing: {id, overlay, ed, timer, dirty}
 
     // ---------- Frame ----------
     const shell = h('div', { class: 'av-shell' });
@@ -1080,7 +446,6 @@
         const target = (activeId && list.querySelector('[data-id="' + CSS.escape(activeId) + '"] .av-nb-focus')) || (note.blocks.length ? list.querySelector('.av-nb-block:last-child .av-nb-focus') : addBts[0]);
         if (target) target.focus({ preventScroll: false });
       } else {
-        Object.keys(editors).forEach((id) => editors[id].deactivate());
         const back = docked() ? rail : toggle;
         if (aside.contains(document.activeElement) || document.activeElement === document.body) back.focus({ preventScroll: true });
       }
@@ -1132,6 +497,7 @@
         .catch(() => { lastFailed = true; setStatus('saved_local'); });
     }
     root.addEventListener('pagehide', () => {
+      pullDrawing();
       if (!saveTimer && !lastFailed) return;
       writeLocal();
       if (served) api.put('notes', note, true).catch(() => null);
@@ -1161,7 +527,6 @@
         ]));
     }
     function renderAll() {
-      Object.keys(editors).forEach((id) => { if (findBlock(id) !== editors[id].block) delete editors[id]; });
       list.replaceChildren();
       note.blocks.forEach((b, i) => {
         if (deleted && deleted.index === i) list.appendChild(undoRow());
@@ -1197,17 +562,6 @@
       else if (b.type === 'math') li.appendChild(isEditing ? mathEditor(b) : mathView(b));
       else li.appendChild(canvasView(b));
       li.addEventListener('focusin', () => setActive(b.id));
-      li.addEventListener('focusout', (ev) => {
-        if (li.contains(ev.relatedTarget)) return;
-        // Wait one turn: an element that is replaced inside the block gives no relatedTarget.
-        setTimeout(() => {
-          if (li.isConnected && li.contains(document.activeElement)) return;
-          if (editors[b.id] && !editors[b.id].isExpanded()) {
-            editors[b.id].deactivate();
-            dropEmptyCanvas(b.id);
-          }
-        }, 0);
-      });
       return li;
     }
     function setActive(id) {
@@ -1280,24 +634,113 @@
       setTimeout(() => autosize(ta), 0);
       return box;
     }
+    // In the panel a drawing is a preview. A click opens it in the editor over the page.
     function canvasView(b) {
-      let ed = editors[b.id];
-      // A note loaded from the server or a file has new block objects: the editor must hold the current one.
-      if (ed && ed.block !== b) ed = null;
-      if (!ed) {
-        ed = CanvasEditor(b, { T, changed: () => blockChanged(b) });
-        editors[b.id] = ed;
-        ed.el.classList.add('av-nb-focus');
-        ed.el.addEventListener('keydown', (ev) => {
-          if (ev.target.closest('.av-nb-colors')) { if (ev.key === 'Escape') { ev.stopPropagation(); ed.onKey(ev); } return; }
-          if (ev.target.closest('.av-nb-tools') && (ev.key === 'Enter' || ev.key === ' ')) return;
-          if (ed.onKey(ev)) { ev.preventDefault(); ev.stopPropagation(); }
-        });
-      } else {
-        ed.refresh();
-      }
-      return ed.el;
+      const frame = h('div', { class: 'av-nb-frame' });
+      const bt = h('button', { class: 'av-nb-canvas av-nb-focus', type: 'button', title: T.drawing_open,
+        'aria-label': T.drawing_open + '. ' + canvasSummary(b.data, T.add_canvas), onclick: () => openDrawing(b.id, false) },
+      [frame, h('span', { class: 'av-nb-canvas-open', 'aria-hidden': 'true' }, [icon('expand')])]);
+      drawPreview(frame, b.data, T, 1);
+      return bt;
     }
+
+    // ---------- Drawing editor (Excalidraw over the page) ----------
+    // The page under the editor is inert. Escape closes the editor only when Excalidraw has nothing
+    // to cancel (no selection, no text in edit, no menu). The note gets the elements 300 ms after
+    // the last change, when the editor closes and at pagehide.
+    function openDrawing(id, isNew) {
+      const b = findBlock(id);
+      if (!b || drawing) return;
+      if (editing) stopEdit(false);
+      setActive(id);
+      const host = h('div', { class: 'av-nb-xd' });
+      const doneBt = h('button', { class: 'av-bt av-bt-strong av-nb-xd-done', type: 'button', onclick: () => closeDrawing() }, [icon('check'), T.drawing_done]);
+      const overlay = h('div', { class: 'av-nb-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': T.add_canvas }, [
+        h('div', { class: 'av-nb-xd-bar' }, [h('strong', { text: T.add_canvas }), h('span', { class: 'av-nb-xd-hint', text: T.drawing_hint }), doneBt]),
+        host
+      ]);
+      // On the document: the focus can be on the body or in an Excalidraw dialog outside the overlay.
+      const onKey = (ev) => {
+        if (ev.key !== 'Escape' || !drawing || drawing.overlay !== overlay) return;
+        const api = drawing.ed && drawing.ed.api();
+        const st = api && api.getAppState();
+        const busy = st && (st.editingTextElement || st.newElement || st.editingLinearElement || st.openMenu || st.openDialog || st.openPopup || st.contextMenu || st.openSidebar);
+        if (busy) return;
+        // Excalidraw keeps the selection on Escape. Here the first Escape clears it, and the next one closes.
+        if (st && st.activeTool.type === 'selection' && Object.keys(st.selectedElementIds || {}).length) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          api.updateScene({ appState: { selectedElementIds: {}, selectedGroupIds: {} } });
+          return;
+        }
+        if (st && st.activeTool.type !== 'selection') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        closeDrawing();
+      };
+      document.addEventListener('keydown', onKey, true);
+      drawing = { id, overlay, ed: null, timer: null, dirty: false, onKey };
+      // For checks and debugging: the Excalidraw API of the open editor.
+      overlay.excalidrawAPI = () => (drawing && drawing.overlay === overlay && drawing.ed ? drawing.ed.api() : null);
+      document.body.appendChild(overlay);
+      shell.inert = true;
+      document.documentElement.classList.add('av-nb-xd-open');
+      loadExcalidraw().then((xd) => {
+        if (!drawing || drawing.overlay !== overlay) return;
+        host.replaceChildren();
+        drawing.ed = xd.mount(host, {
+          elements: drawingElements(xd, b.data), dark: darkMode(), language: phase.language, startTool: isNew ? 'rectangle' : null,
+          onChange: () => {
+            if (!drawing || drawing.overlay !== overlay) return;
+            drawing.dirty = true;
+            clearTimeout(drawing.timer);
+            drawing.timer = setTimeout(pullDrawing, DRAW_SAVE_DELAY);
+          }
+        });
+      }).catch(() => {
+        host.replaceChildren(h('p', { class: 'av-nb-xd-error', text: T.drawing_unavailable }));
+        doneBt.focus();
+      });
+    }
+    // Copies the elements of the open editor into its block.
+    function pullDrawing() {
+      if (!drawing || !drawing.ed) return;
+      clearTimeout(drawing.timer);
+      drawing.timer = null;
+      if (!drawing.dirty) return;
+      drawing.dirty = false;
+      const b = findBlock(drawing.id);
+      if (!b) return;
+      b.data = { elements: drawing.ed.elements() };
+      blockChanged(b);
+    }
+    // A drawing with nothing in it goes away with no undo row, like an empty text or formula.
+    function closeDrawing() {
+      if (!drawing) return;
+      pullDrawing();
+      const d = drawing;
+      drawing = null;
+      document.removeEventListener('keydown', d.onKey, true);
+      if (d.ed) d.ed.unmount();
+      d.overlay.remove();
+      shell.inert = false;
+      document.documentElement.classList.remove('av-nb-xd-open');
+      const b = findBlock(d.id);
+      if (b && drawingEmpty(b.data)) {
+        note.blocks.splice(indexOf(d.id), 1);
+        if (activeId === d.id) activeId = null;
+        changed();
+        renderAll();
+        addBts[2].focus({ preventScroll: true });
+        return;
+      }
+      rerender(d.id);
+      focusBlock(d.id);
+    }
+    root.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (drawing && drawing.ed) drawing.ed.setDark(darkMode());
+      list.querySelectorAll('.av-nb-block[data-type="canvas"]').forEach((li) => { const b = findBlock(li.dataset.id); if (b) li.replaceWith(renderBlock(b)); });
+    });
     function startEdit(id) {
       const b = findBlock(id);
       if (!b || b.type === 'canvas') return;
@@ -1306,19 +749,6 @@
       rerender(id);
       const ta = list.querySelector('[data-id="' + CSS.escape(id) + '"] textarea');
       if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
-    }
-    // A drawing with no box, arrow or stroke goes away with no undo row when the learner leaves it,
-    // like an empty text or formula.
-    function dropEmptyCanvas(id) {
-      const b = findBlock(id);
-      if (!b || b.type !== 'canvas' || b.data.nodes.length || b.data.edges.length || b.data.strokes.length) return;
-      const li = list.querySelector('[data-id="' + CSS.escape(id) + '"]');
-      if (li && li.contains(document.activeElement)) return;
-      note.blocks.splice(indexOf(id), 1);
-      delete editors[id];
-      if (activeId === id) activeId = null;
-      changed();
-      renderAll();
     }
     // Leave edit mode. An empty text or formula goes away with no undo row.
     function stopEdit(keepFocus) {
@@ -1357,7 +787,7 @@
       while (findBlock(b.id)) b.id = 'b-' + rand();
       if (type === 'text') b.data = { text: '' };
       else if (type === 'math') b.data = { latex: '' };
-      else b.data = { width: NEW_CANVAS.width, height: NEW_CANVAS.height, nodes: [], edges: [], strokes: [] };
+      else b.data = { elements: [] };
       return b;
     }
     function addBlock(type) {
@@ -1368,11 +798,9 @@
       dropUndoRow(true);
       activeId = b.id;
       if (type === 'canvas') {
+        // Saved only when the learner draws something.
         renderAll();
-        changed();
-        const ed = editors[b.id];
-        ed.setTool('box');
-        focusBlock(b.id);
+        openDrawing(b.id, true);
       } else {
         // An empty text or formula is saved only when the learner writes in it.
         editing = { id: b.id };
@@ -1467,7 +895,7 @@
       const t = ev.target;
       const tag = t && t.tagName;
       const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS' || (t && t.isContentEditable);
-      if (document.querySelector('dialog[open]')) return;
+      if (document.querySelector('dialog[open], .av-nb-overlay')) return;
       if (ev.key === 'Escape' && aside.dataset.open === 'true' && !docked() && !aside.contains(t)) { setOpen(false); return; }
       if (inField || (t && t.closest && t.closest('.av-nb'))) return;
       if (ev.key === 'n' || ev.key === 'N') { ev.preventDefault(); setOpen(aside.dataset.open !== 'true'); }
@@ -1533,7 +961,7 @@
         const r = cleanNote(remote, note.study, note.phase);
         const localTime = note.updated_at || '';
         const remoteTime = r.updated_at || '';
-        if (editing || deleted) return;
+        if (editing || deleted || drawing) return;
         if (remoteTime >= localTime && (r.blocks.length || remoteTime)) {
           note = r;
           writeLocal();
