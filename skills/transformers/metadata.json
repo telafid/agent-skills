@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Load, run and fine-tune Hugging Face Transformers models when the user asks to use AutoModel or AutoTokenizer, run a pipeline, generate text with an LLM, apply a chat template, fine-tune with Trainer and TrainingArguments, or choose device, dtype or quantization for a Hub model.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/transformers/SKILL.md",
+    "https://huggingface.co/docs/transformers/index"
+  ]
+}

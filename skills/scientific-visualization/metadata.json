@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Design and review publication figures when the user asks for a journal or paper figure, a multi-panel scientific figure, colorblind-safe or accessible colors, honest axes and uncertainty, figure export at a given size, DPI or font, or a review of a chart for misleading encodings.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scientific-visualization/SKILL.md",
+    "https://matplotlib.org/stable/users/explain/colors/colormaps.html"
+  ]
+}

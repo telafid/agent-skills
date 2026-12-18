@@ -5,17 +5,15 @@ description: Scope an MVP when a founder needs to cut a feature wishlist, estima
 
 # Cut the MVP to one user outcome
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/validate-idea.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/validate-idea.md`.
 
-Use the idea and the feature list. Save the result to `founder/mvp-scope.md`.
+Inputs: the idea and the feature list. Output: `founder/mvp-scope.md`.
 
-1. Classify every requested feature as required for first value, useful soon after launch, or deferred. Give a reason for each. Keep a feature in the first group only if removing it breaks the core outcome. For a typical list of 15, look for at least eight cuts.
-2. Define the MVP with one user action, its result and a target time. Select three to six capabilities that deliver it.
-3. Walk from entry through first value to the next action in up to five steps. Aim for less than a minute of active user work per step.
-4. For each required capability, decide what to build and what service to use. Prefer a stack the founder can operate. Estimate each task and the total for one developer. Check the price and current limits of any hosting plan you recommend.
-5. Explain why the five most tempting deferrals can wait. Give a measurable condition to revisit each. Use fewer if the request contains fewer plausible deferrals.
-6. Give five to eight launch checks, two or three imperfections the pilot can tolerate and one thing to observe with the first ten users.
+1. Sort the features. Put each requested feature in one of three groups: needed for first value, useful soon after launch, or deferred. Give a reason for each. A feature stays in the first group only if the core outcome breaks without it. From a typical list of 15 features, expect to cut at least eight.
+2. Define the MVP. Name one user action, its result and a target time. Choose three to six capabilities that deliver it.
+3. Map the path. Go from entry to first value to the next action in five steps or fewer. Each step must need less than one minute of active work from the user.
+4. Plan the build. For each needed capability, decide what to build and which service to use. Choose a stack that the founder can run. Estimate each task and the total for one developer. If you recommend a hosting plan, check its price and its current limits.
+5. Defend the cuts. Pick the five deferred features that tempt the founder most. Tell why each one can wait and give a measurable condition to look at it again. If the request has fewer plausible deferrals, use fewer.
+6. Define done. Give five to eight checks for launch, two or three flaws that the pilot can accept and one thing to watch with the first ten users.
 
 Keep the scope under 1,500 words.
-
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/mvp-scope/SKILL.md)

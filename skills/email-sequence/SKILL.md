@@ -5,19 +5,35 @@ description: Write an onboarding or re-engagement email sequence when a founder 
 
 # Write a lifecycle email sequence
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/mvp-scope.md`, `founder/pricing-strategy.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/mvp-scope.md`, `founder/pricing-strategy.md`.
 
-Use the product, audience and desired onboarding or re-engagement outcome. Save the result to `founder/email-sequence.md`.
+Inputs: the product, the audience and the result that onboarding or re-engagement must get. Output: `founder/email-sequence.md`.
 
-Define the entry event, behavior to change, exit condition, duration and success measure. For onboarding, use the critical path from the MVP scope where available.
+## Define the sequence
 
-Draft five to seven messages. Give each a send day or behavioral trigger, primary and alternate subjects under 50 characters, preview text and complete body copy under 150 words. Use the founder's voice. Give one useful point and one action with its destination. Keep unverified customer outcomes in brackets.
+State the event that starts it, the behavior it must change, the condition that ends it, its length in days and how to measure success. For onboarding, follow the critical path in the saved MVP scope when it exists.
 
-- For onboarding, start at signup with the first action. Follow with a small win, the core feature, evidence, help or an upgrade, and a feedback request. A possible cadence is days 0, 1, 3, 5, 7 and 14. Skip prompts for actions the user has completed.
-- For re-engagement, begin after inactivity. Offer a relevant update, evidence and a chance to explain the blocker. Close the sequence if the user does not respond. Consider days 1, 3, 7, 14 and 21.
+## Write the messages
 
-Specify a sender name, audience fields and unsubscribe handling for the relevant jurisdiction. Verify applicable rules. Choose a delivery tool for the budget and cite its current pricing. Set targets for opens, clicks, unsubscribes and completion. Give a corrective action for each. Date and source benchmarks or label estimated targets. Account for mail privacy features when interpreting opens. Check clicks and product events against the goal.
+Write five to seven messages. For each message, give:
 
-Keep the sequence and setup notes under 2,000 words.
+- The send day or the behavior that triggers it.
+- A main subject and an alternate subject. Each is shorter than 50 characters.
+- The preview text.
+- The full body, shorter than 150 words.
 
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/email-sequence/SKILL.md)
+Write in the founder's voice. Make one useful point in each message and ask for one action, with the place it goes. Put customer results that nobody has verified in brackets.
+
+Fit the order to the goal:
+
+- Onboarding starts at signup and asks for the first action. Then come a small win, the core feature, evidence, help or an upgrade, and a request for feedback. One possible schedule is days 0, 1, 3, 5, 7 and 14. Do not ask a user to do an action that the user already did.
+- Re-engagement starts after a period without activity. Give a relevant update, then evidence, then a chance to tell what blocks the user. If the user does not answer, end the sequence. Think about days 1, 3, 7, 14 and 21.
+
+## Set up delivery
+
+- Give a sender name, the audience fields to keep and how to handle unsubscribes in the relevant jurisdiction. Check the rules that apply.
+- Choose a delivery tool that fits the budget. Cite its current price.
+- Set targets for opens, clicks, unsubscribes and completion. Give a fix for each one. Give a date and a source for each benchmark, or label the target as an estimate.
+- Mail privacy features change open counts. Take this into account when you read opens. Compare clicks and product events with the goal.
+
+Keep the sequence and the setup notes under 2,000 words.

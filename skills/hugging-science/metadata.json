@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Find and check scientific datasets, models and Spaces on Hugging Face through the Hugging Science catalog (huggingscience.co) and the Hub API. Use when the user asks \"is there a dataset or model for\" a protein, DNA, molecule, crystal, weather, climate, galaxy, pathology, PDE or theorem-proving task, wants to fine-tune or benchmark on scientific data, or needs to load ESM2, Evo2, OAS or a similar resource with datasets, transformers or gradio_client.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/hugging-science/SKILL.md",
+    "https://huggingscience.co/llms.txt",
+    "https://huggingface.co/docs/huggingface_hub/package_reference/hf_api"
+  ]
+}

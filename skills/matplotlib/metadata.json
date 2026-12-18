@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Make plots and charts with Matplotlib when the user asks for a line, scatter, bar, histogram, heatmap, contour or multi-panel figure in Python, wants to customize axes, colors, legends or colorbars, or needs to save a figure as PNG, PDF or SVG.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/matplotlib/SKILL.md",
+    "https://matplotlib.org/stable/"
+  ]
+}

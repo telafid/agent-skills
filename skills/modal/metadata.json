@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Deploy and run Python on Modal when the user asks to serve a model on a cloud GPU, create a web endpoint with modal.fastapi_endpoint or asgi_app, run batch jobs with .map, schedule a cron job, store weights in a Volume, pass API keys with modal.Secret, or reduce cold starts and cost.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/modal/SKILL.md",
+    "https://modal.com/docs/guide"
+  ]
+}

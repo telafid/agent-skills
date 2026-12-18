@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Structure and train PyTorch models with Lightning when the user asks to write a LightningModule or LightningDataModule, configure a Trainer, add ModelCheckpoint or EarlyStopping callbacks, log metrics, use mixed precision or DDP, or make a training run reproducible.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/pytorch-lightning/SKILL.md",
+    "https://lightning.ai/docs/pytorch/stable/"
+  ]
+}

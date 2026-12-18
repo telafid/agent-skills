@@ -5,22 +5,20 @@ description: Write landing page copy when a founder needs a hero, benefits, FAQ 
 
 # Write a landing page
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/pricing-strategy.md`, `founder/competitor-matrix.md`, `founder/user-interviews.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/pricing-strategy.md`, `founder/competitor-matrix.md`, `founder/user-interviews.md`.
 
-Use the product, audience and customer outcome. Save the result to `founder/landing-page.md`.
+Inputs: the product, the audience and the outcome for the customer. Output: `founder/landing-page.md`.
 
-Write the copy section by section. Use customer language from interview notes where available. Address the reader directly.
+Write the page one section at a time. Speak to the reader as "you". When interview notes exist, use the words that customers used.
 
-1. Lead with an outcome in six to twelve words. Add a 15 to 25 word explanation of who benefits and how. Give the button a clear action. Place one verified proof point or a descriptive placeholder below it.
-2. Describe three frustrations from the customer's perspective. Emphasize the important phrase in each.
-3. Write three benefit blocks. Give each a short heading, the result and one supported detail or comparison.
-4. Show the route from signup to value in three or four short steps.
-5. Select proof the company can actually provide at its stage. Reserve two testimonial slots. Use bracketed descriptions of the evidence needed until real quotes exist.
-6. Include pricing when known. Take plan names, prices and units from the saved pricing decision. For complex pricing, give the actual starting price and a route to the full terms.
-7. Answer five objections in a short FAQ. Cover data handling or privacy and mark unknown policy details for confirmation.
-8. Close with the primary action. Include a guarantee, trial or payment reassurance only if confirmed.
-9. Write a 50 to 60 character search title, a 150 to 160 character meta description and three relevant search terms.
+1. Hero. Write a headline of six to twelve words that states an outcome. Under it, write 15 to 25 words that tell who gets the benefit and how. Give the button a clear action. Below the button, put one verified proof point, or a placeholder that describes it.
+2. Problem. Describe three frustrations as the customer sees them. Put the key phrase of each in bold.
+3. Benefits. Write three blocks. Each block has a short heading, the result and one detail or comparison that evidence supports.
+4. How it works. Show the path from signup to value in three or four short steps.
+5. Proof. Choose proof that the company can really give at its current stage. Keep two slots for testimonials. Until real quotes exist, fill each slot with a bracketed description of the proof it needs.
+6. Pricing. Include it when it is known. Copy the plan names, prices and units from the saved pricing decision. If the pricing is complex, show the real starting price and a link to the full terms.
+7. FAQ. Answer five objections in short answers. Include one about data handling or privacy. Mark the policy details that the founder must confirm.
+8. Close. Repeat the primary action. Add a guarantee, a trial or a payment reassurance only if the founder confirms it.
+9. Search metadata. Write a title of 50 to 60 characters, a meta description of 150 to 160 characters and three relevant search terms.
 
 Keep the copy under 1,500 words.
-
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/landing-page/SKILL.md)

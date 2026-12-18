@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Search the web and extract page or PDF text with the Exa API (exa-py), with a bias toward research papers and technical sources. Use when the user asks to search the web with Exa, find current research or technical articles, get full text or highlights for a list of URLs, filter results by domain or publication date, or write code that calls Exa search or get_contents with EXA_API_KEY.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/exa-search/SKILL.md",
+    "https://exa.ai/docs/reference/search"
+  ]
+}

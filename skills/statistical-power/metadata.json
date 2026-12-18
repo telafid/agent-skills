@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Calculate sample size, power or minimum detectable effect (MDE) when the user asks how many users, samples or subjects are needed, how long an A/B test must run, what lift a test can detect, or wants a power curve, for t-tests, proportions, conversion rates, ANOVA or simulation-based designs in Python.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/statistical-power/SKILL.md",
+    "https://www.statsmodels.org/stable/stats.html#power-and-sample-size-calculations"
+  ]
+}

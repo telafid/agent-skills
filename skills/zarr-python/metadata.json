@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Design and write Zarr arrays with zarr-python when the user asks to store chunked N-dimensional arrays, choose chunk and shard sizes, compress with Blosc or Zstd, read or write Zarr on S3 or GCS, append to a Zarr store, migrate from Zarr v2 to v3, or connect Zarr to Dask or Xarray.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/zarr-python/SKILL.md",
+    "https://zarr.readthedocs.io/en/stable/"
+  ]
+}

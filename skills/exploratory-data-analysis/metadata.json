@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Run a structured exploratory data analysis (EDA) when the user asks to profile a dataset, explore a CSV or Parquet file before modeling, check missing values, outliers, distributions or correlations, audit a train and test split for leakage, or write an EDA report, while keeping personal data out of the output.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/exploratory-data-analysis/SKILL.md",
+    "https://www.itl.nist.gov/div898/handbook/eda/eda.htm"
+  ]
+}

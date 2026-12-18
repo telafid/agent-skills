@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Build, evaluate and tune classical machine learning models with scikit-learn when the user asks to train a classifier or regressor, cluster data, build a Pipeline or ColumnTransformer, run cross-validation, tune hyperparameters with GridSearchCV, choose metrics or fix data leakage.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/scikit-learn/SKILL.md",
+    "https://scikit-learn.org/stable/user_guide.html"
+  ]
+}

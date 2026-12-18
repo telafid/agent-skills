@@ -1,27 +1,42 @@
 # Project records
 
-Resolve `founder/` from the current project root. Use the same directory across sessions and skills.
+All founder skills keep their work in one `founder/` directory at the root of the current project. Use that directory in every session and with every skill.
 
-## Use saved evidence
+## Before you write
 
-Read `founder/facts.md` and the available files named by the skill before asking a question. Use the founder's latest statement when it changes an earlier fact. Identify the old value and its replacement in the reply.
+1. Open `founder/facts.md` and each file that the skill lists. Do this before you ask the founder for anything.
+2. If the founder now gives a value that differs from a saved fact, use the new value. In the reply, name the old value and the new value.
+3. If the request and the saved files give none of the inputs that the skill needs, tell the founder what you found. Ask for all missing inputs in one message. Then stop.
+4. If only some inputs are missing, continue. Write each working assumption at the top of the output, on its own line that starts with `Assumption:`.
 
-If the request and saved records supply none of the necessary inputs, state what you found and ask for the missing items together. Stop there. For partial input, proceed where possible. Put each working assumption at the top on a line starting with `Assumption:`.
+## Evidence rules
 
-Verify outside claims against current sources and put a link beside each claim. Include the year and audience for a benchmark. Reuse dated sources when the skill calls for them. For missing evidence, write `Not found`, or label an estimate and show its calculation. Respect a request to work from supplied material only.
+- Check each claim about the outside world against a current source. Put the link next to the claim.
+- For a benchmark, give its year and the audience that it measures.
+- When the skill tells you to reuse dated sources, reuse them.
+- When you find no evidence, write `Not found`. Or label the number as an estimate and show how you calculated it.
+- When the founder asks you to use only the supplied material, do not search.
+- Take company results, quotes, customer names and team credentials only from the founder or the saved files. Where proof is missing, write a bracketed placeholder that describes the missing proof.
+- Keep proposed targets apart from observed results.
 
-Use the founder's words or records for company results, quotes, customer names and team credentials. Insert a descriptive bracketed placeholder wherever proof is missing. Distinguish proposed targets from observed results.
+## Save the deliverable
 
-## Save a completed deliverable
+Create `founder/` only when you have a deliverable to save. Write the newest version to the file that the skill names. If the founder asks you to change one part of a saved document, keep the other sections as they are.
 
-Create the directory when you have a deliverable to save. Write the latest version to the skill's named output file. For a request to revise only part of an existing document, preserve the other sections. Start the file with this comment. Use the actual skill name, date and a one-line account of the input.
+Put this comment on the first line of the file. Fill in the skill name, the date and one line that tells what the input was.
 
 ```html
 <!-- /founder:<skill-name> · YYYY-MM-DD · input: <request> -->
 ```
 
-Use one line per fact. Record each new founder-supplied fact once in `founder/facts.md`, with the recording date and skill name. Update a superseded entry so the next reader can tell which value is current. Preserve unrelated facts. Keep calculations, proposed prices, hypotheses and targets out of this record unless the founder confirms them.
+## Keep the facts file
 
-Use plain language and sentence case. Replace long dashes and promotional adjectives with specific details. In the reply, give the saved path. Mention up to two follow-on skills if they would use the result. The status skill only reads the project.
+- Write one fact per line in `founder/facts.md`. Give the date you recorded it and the name of the skill.
+- Record each new fact from the founder one time only.
+- When a fact changes, mark the old entry as superseded, so the next reader knows which value is current.
+- Do not remove facts that the current task does not change.
+- Do not record calculations, proposed prices, hypotheses or targets unless the founder confirms them.
 
-Source conventions by Emotix. [Upstream conventions](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/shared/conventions.md)
+## Write the reply
+
+Use plain words and sentence case. Do not use long dashes. Replace promotional adjectives with specific details. Give the path of the saved file. If one or two other skills can use the result next, name them. Do not name more than two. The status skill reads the project and writes nothing.

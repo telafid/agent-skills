@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Parse PDFs, Office files and images locally with LiteParse when the user asks to extract text with bounding boxes, keep page numbers and layout for RAG citations, OCR a scanned PDF, convert a PDF to Markdown or JSON, render pages to PNG for a vision model, or batch parse a folder with the lit CLI.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/liteparse/SKILL.md",
+    "https://developers.llamaindex.ai/liteparse/"
+  ]
+}

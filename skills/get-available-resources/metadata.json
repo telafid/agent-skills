@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Detect the real CPU, memory, disk and GPU limits of the current process before a heavy job, when the user asks how many workers or threads to use, why a job runs out of memory in a container, Docker, Kubernetes or Slurm, whether a GPU is available, or how to size n_jobs, Dask workers or batch size for this machine.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/get-available-resources/SKILL.md",
+    "https://docs.kernel.org/admin-guide/cgroup-v2.html"
+  ]
+}

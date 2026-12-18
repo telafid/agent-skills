@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Build and analyze discrete-event simulations with SimPy when the user asks to model queues, servers, resources, arrivals, waiting times, throughput, capacity or utilization, or asks for warm-up, replications or confidence intervals from a simulation.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/simpy/SKILL.md",
+    "https://simpy.readthedocs.io/en/latest/"
+  ]
+}

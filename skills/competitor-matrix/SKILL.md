@@ -5,18 +5,30 @@ description: Research competitors when a founder asks who else serves a market, 
 
 # Compare competing products
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`.
 
-Use the product or market and its target buyer. Save the result to `founder/competitor-matrix.md`.
+Inputs: the product or market and the buyer it targets. Output: `founder/competitor-matrix.md`.
 
-Research five to eight alternatives the buyer could choose. Include direct competitors and substitutes. Start with product sites, price lists, funding announcements and release histories.
+## Research
 
-- For each alternative, identify its website, founding date, financing stage, buyer and main selling point. Give the current price, billing unit, plan and date checked. Link the evidence. Use `Not found` for an undisclosed price or round.
-- Make one Markdown table with eight to twelve purchase criteria as rows. Use Yes, No, Partial or Unknown for each competitor. Explain partial support where it affects the decision. Mark the founder's own features as planned or in development when appropriate.
-- Identify two or three unmet needs. For each, explain the customer impact, implementation difficulty and estimated time before a rival could match it.
-- Rank the three closest threats using overlap, available resources and release activity. Cite evidence for the ranking.
-- Recommend one niche, one feature to ship first and one competitor to monitor. Explain each choice.
+Find five to eight alternatives that the buyer can choose. Include direct competitors and substitutes. Use product sites, price pages, funding announcements and release notes as your first sources.
+
+Record these items for each alternative and link the evidence:
+
+- Website, year founded and funding stage.
+- The buyer it serves and its main selling point.
+- The current price, the billing unit, the plan and the date you checked it.
+
+If a price or a funding round is not public, write `Not found`.
+
+## Compare
+
+Make one Markdown table. Use eight to twelve purchase criteria as rows and one column for each competitor. Fill each cell with Yes, No, Partial or Unknown. When a Partial changes the buying decision, explain it. When the founder's own features appear, mark them as planned or in development.
+
+## Find the openings
+
+1. Name two or three needs that no alternative meets. For each need, tell the effect on the customer, how hard it is to build and how long a rival needs to copy it, as an estimate.
+2. Rank the three nearest threats. Use feature overlap, resources and release activity. Cite the evidence for the order.
+3. Recommend one niche, the first feature to ship and one competitor to watch. Give the reason for each choice.
 
 Keep the report under 2,000 words.
-
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/competitor-matrix/SKILL.md)

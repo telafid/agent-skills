@@ -5,17 +5,37 @@ description: Plan a go-to-market strategy when a founder wants to launch a produ
 
 # Plan a launch and the next 90 days
 
-Read [Project records](references/project-records.md) first. Use `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/competitor-matrix.md`, `founder/pricing-strategy.md`, `founder/mvp-scope.md` when available.
+Follow [Project records](references/project-records.md). Before you start, read these files if they exist: `founder/facts.md`, `founder/product-brief.md`, `founder/persona-gen.md`, `founder/competitor-matrix.md`, `founder/pricing-strategy.md`, `founder/mvp-scope.md`.
 
-Use the product, audience and launch date or stage. Save the result to `founder/go-to-market.md`.
+Inputs: the product, the audience and the launch date or stage. Output: `founder/go-to-market.md`.
 
-- Check launch readiness. Identify the minimum usable offer, reachable early buyers and the biggest risk.
-- Plan the two to four weeks before launch. Verify the audience is active in the named communities. Draft three to five post ideas with a destination for each. Decide whether a waitlist gives the buyer a reason to join. Specify the landing page, a short demo and how to collect genuine proof.
-- Build a launch-day schedule for the three best-fit venues, or fewer if the evidence supports fewer. Give a title or opening, format, timing and follow-up for each. Check current posting and promotion rules before recommending a platform tactic.
-- Rank five channels for the next 90 days. Include a reason, estimated acquisition cost range, time to results and a first action this week. Outline five search-driven content ideas with a distribution and reuse plan. Identify three active communities with links, two partners or integrations and one growth experiment specific to the product.
-- Set five metrics with proposed targets at days 30, 60 and 90. For each, specify the measurement tool and what to change if it misses target.
-- Allocate the founder's monthly budget across channels. For a lean launch, show what fits within $0 to $500 per month. Distinguish free work from cash outlays. Identify the most promising spend below $200 that also fits the actual budget.
+## Readiness
+
+Name the smallest offer that people can use, the early buyers that the founder can reach and the largest risk.
+
+## Two to four weeks before launch
+
+- Check that the audience is active in each community you name.
+- Draft three to five post ideas. Give the place to publish each one.
+- Decide if a waitlist is useful. Use one only if the buyer has a reason to join.
+- Specify the landing page, a short demo and a way to collect real proof.
+
+## Launch day
+
+Choose the three venues that fit best. Use fewer if the evidence supports fewer. For each venue, give a title or opening line, the format, the time and the follow-up. Before you recommend a tactic on a platform, check its current rules for posts and promotion.
+
+## The first 90 days
+
+- Rank five channels. For each, give the reason, an estimated range for acquisition cost, the time to see results and a first action for this week.
+- Outline five content ideas that answer what buyers search for. Tell where to share each one and how to reuse it.
+- Name three active communities with links, two partners or integrations and one growth experiment that only fits this product.
+
+## Measures
+
+Set five metrics. Give each a proposed target at day 30, day 60 and day 90. Name the tool that measures it and what to change if it misses the target.
+
+## Budget
+
+Divide the founder's monthly budget across the channels. For a lean launch, show what fits in $0 to $500 per month. Keep free work apart from cash spend. Name the spend under $200 with the best expected return that also fits the real budget.
 
 Keep the plan under 2,000 words.
-
-Source workflow by Emotix. [Upstream skill](https://github.com/emotixco/claude-skills-founder/blob/ea6864c05c2f4a3666b9d6c14c550b20f35a04c9/skills/go-to-market/SKILL.md)

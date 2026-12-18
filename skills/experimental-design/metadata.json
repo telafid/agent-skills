@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Design an experiment before data collection when the user plans an A/B test, a controlled trial or a lab study, asks how to randomize or assign units to groups, or mentions blocking, stratification, randomization unit, controls, factorial or fractional factorial designs, DOE, crossover designs, cluster randomization or batch effects.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/experimental-design/SKILL.md",
+    "https://www.itl.nist.gov/div898/handbook/pri/pri.htm"
+  ]
+}

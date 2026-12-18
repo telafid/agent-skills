@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Design evals that support one decision. The agent names the decision and the minimum effect, defines items and slices, picks one primary metric with guardrails, builds and sizes the set, chooses the cheapest correct grader, calibrates model judges against people, compares systems with paired statistics and keeps a regression subset in CI.",
+  "references": [
+    "https://en.wikipedia.org/wiki/McNemar%27s_test",
+    "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)",
+    "https://en.wikipedia.org/wiki/Cohen%27s_kappa"
+  ]
+}

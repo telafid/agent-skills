@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Fit and diagnose statistical models with statsmodels when the user asks for OLS or linear regression, logistic or Poisson regression, a GLM, negative binomial, mixed models, robust or clustered standard errors, residual diagnostics, ARIMA or SARIMAX forecasts, or a model summary with p-values and confidence intervals in Python.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/statsmodels/SKILL.md",
+    "https://www.statsmodels.org/stable/"
+  ]
+}

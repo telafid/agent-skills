@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Speed up Python code on NVIDIA GPUs and prove that the result is correct and faster when the user asks to make NumPy, pandas, scikit-learn, NetworkX or simulation code faster with CUDA, use CuPy, cuDF, cuML, cuGraph, cuVS or Numba, profile GPU code, or check a GPU speedup claim.",
+  "references": [
+    "https://github.com/k-dense-ai/scientific-agent-skills/blob/157fc7be3a4b6784821be0b58fa19d69b26990e0/skills/optimize-for-gpu/SKILL.md",
+    "https://docs.rapids.ai/"
+  ]
+}
