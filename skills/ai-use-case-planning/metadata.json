@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Decide whether an AI feature is worth building and plan it on one page. The agent tests an off-the-shelf baseline, sets the role of AI and the human role per request type, ties business metrics to usefulness thresholds and checks build or buy, defensibility and data rights. It plans milestones from demo to product and a maintenance cadence.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+  ]
+}

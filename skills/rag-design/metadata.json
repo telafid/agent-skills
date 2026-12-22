@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Diagnose and design the retrieval step of a RAG system. The agent measures retrieval apart from generation with recall, NDCG and MRR, then chooses term-based, embedding or hybrid search, the index, chunk size and overlap, and reranking or query rewriting for each measured failure. It also decides when a long prompt replaces RAG.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+  ]
+}

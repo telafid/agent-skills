@@ -1,6 +1,6 @@
 # Agent Skills
 
-A collection of 58 skills for software design, startup work, machine learning, data work and learning. Ask your coding agent to compare ways to refactor a checkout flow, size an A/B test, or train a model without leaking the test set.
+A collection of 70 skills for software design, startup work, AI engineering, machine learning, data work and learning. Ask your coding agent to compare ways to refactor a checkout flow, size an A/B test, or train a model without leaking the test set.
 
 ![An open index-card box with cards for a code diagram and a pricing grid.](assets/field-notes.webp)
 
@@ -63,9 +63,34 @@ The founder skills share decisions through Markdown files in your project’s `f
 
 In the test project, the pricing file already listed Solo at **$37** and Team at **$89** per studio per month. The landing-page skill used both prices and updated the recorded pilot count from 12 to 18. A later status check surfaced the missing supplier price sheet and reported that the pricing decision was 61 days old. [Landing-page evaluation](evals/landing-page/results.md) · [Status evaluation](evals/status/results.md)
 
+## Build AI applications
+
+These skills cover an LLM application from the first decision to production. Each one starts from a measurement or a symptom, so the agent finds the cause before it adds a component, a model or a GPU.
+
+> Our RAG bot answers over 12,000 manuals and misses error codes. Should we buy a better embedding model?
+
+| Skill | What the agent does with it |
+| --- | --- |
+| [ai-use-case-planning](skills/ai-use-case-planning/SKILL.md) | Decides if an AI feature is worth a build, and plans human roles, launch thresholds, milestones and maintenance on one page. |
+| [model-selection](skills/model-selection/SKILL.md) | Filters models by hard limits, compares API and self-hosting, and reads public benchmarks with care. |
+| [prompt-design](skills/prompt-design/SKILL.md) | Writes, splits and versions prompts, and accepts a change only after an eval run. |
+| [llm-output-control](skills/llm-output-control/SKILL.md) | Fixes invalid, truncated, inconsistent or invented outputs, starting from the symptom. |
+| [rag-design](skills/rag-design/SKILL.md) | Measures retrieval apart from generation, then picks one fix. Includes a retrieval metrics script. |
+| [agent-design](skills/agent-design/SKILL.md) | Decides if an agent is justified, validates plans, classifies failures and gates write actions. |
+| [llm-finetuning](skills/llm-finetuning/SKILL.md) | Chooses between prompting, RAG and finetuning, and plans the run. Includes a training memory script. |
+| [dataset-engineering](skills/dataset-engineering/SKILL.md) | Builds, verifies and splits training data. Includes a near-duplicate and leakage script. |
+| [inference-optimization](skills/inference-optimization/SKILL.md) | Names the serving bottleneck and orders the fixes. Includes scripts for memory and goodput. |
+| [llm-security](skills/llm-security/SKILL.md) | Maps trust boundaries, adds defenses outside the model, and measures attacks and false refusals together. |
+| [ai-app-architecture](skills/ai-app-architecture/SKILL.md) | Grows an app from one model call, one component at a time, with observability from the first release. |
+| [user-feedback-design](skills/user-feedback-design/SKILL.md) | Collects explicit and implicit feedback, checks it for bias, and decides what it can train. |
+
+Use [eval-design](skills/eval-design/SKILL.md) with all of them. The ideas come from Chip Huyen's *AI Engineering*.
+
+A small model answered 12 scenarios without and with these skills, and a separate agent graded both answers blind. The answers without the skills scored 44 of 60, and the answers with the skills scored 55. In four new scenarios written after the last review, the scores were 15.5 and 18.5 of 20. One of the four was better without the skill. [Example: agent-design](evals/agent-design/results.md) · [The exception: inference-optimization](evals/inference-optimization/results.md)
+
 ## Work with models and data
 
-These skills cover AI engineering, ML engineering and data science. Each one adds the checks that an agent tends to skip: a split that keeps one patient out of both sides, a baseline before a tuned model, a cgroup limit read before `n_jobs=-1`.
+These skills cover ML engineering and data science. Each one adds the checks that an agent tends to skip: a split that keeps one patient out of both sides, a baseline before a tuned model, a cgroup limit read before `n_jobs=-1`.
 
 > Our clinic data has several visits per patient and 8% positives. Train a classifier and tell me how well it really does.
 
@@ -167,6 +192,8 @@ npx skills add . --list
 The founder skills are original text based on workflows by Emotix. Each links to the source revision in its metadata. [Claude Skills for Founders](https://github.com/emotixco/claude-skills-founder)
 
 The machine learning, data and research skills are original text and code based on workflows from K-Dense’s Scientific Agent Skills. Each links to the source revision in its metadata. The markdown-mermaid-writing and timesfm-forecasting workflows come from Clayton Young (Superior Byte Works), and the exa-search workflow comes from Exa. [Scientific Agent Skills](https://github.com/k-dense-ai/scientific-agent-skills)
+
+The AI application skills are original text and code based on ideas from Chip Huyen's *AI Engineering* (O'Reilly, 2025). They do not include text from the book. [AI Engineering](https://www.oreilly.com/library/view/ai-engineering/9781098166298/)
 
 The visual-learning skill includes KaTeX 0.19.1 for math, unchanged and with its MIT license. [KaTeX](https://katex.org)
 

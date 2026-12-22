@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Threat model an LLM application and add defenses at model, prompt and system level. The agent maps trust boundaries, ranks direct and indirect prompt injection, jailbreaks and extraction threats by tool reach, adds tool permissions, guardrails and isolation, and measures violation rate and false refusal rate together against limits before release.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2310.08419",
+    "https://arxiv.org/abs/2302.12173",
+    "https://en.wikipedia.org/wiki/Rule_of_three_(statistics)"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Decide whether an LLM needs finetuning and plan the run. The agent labels failures as information or behavior, walks the prompt, RAG and finetuning ladder, estimates GPU memory for full finetuning, LoRA and QLoRA with a script, and chooses settings, adapter serving and merging rules. It reads loss curves against validation loss and an eval gate.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2106.09685",
+    "https://arxiv.org/abs/2305.14314"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Make LLM inference faster or cheaper. The agent names the bottleneck, sets TTFT and TPOT targets with percentiles, measures goodput from request logs and checks the memory budget for weights and the KV cache. It then applies service techniques that keep the model, followed by quantization and speculative decoding behind a quality gate.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2211.17192",
+    "https://arxiv.org/abs/2309.06180",
+    "https://arxiv.org/abs/2205.14135",
+    "https://arxiv.org/abs/2208.07339",
+    "https://arxiv.org/abs/2305.13245",
+    "https://en.wikipedia.org/wiki/Percentile"
+  ]
+}

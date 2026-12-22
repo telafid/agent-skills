@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Fix invalid, inconsistent or invented LLM outputs, starting from the symptom. The agent checks truncation first, sets sampling for the task, enforces the format in layers with validation and retries, measures inconsistency with repeated and perturbed runs, and uses multi-sample selection only when it pays. It diagnoses invented claims with source, search and self-consistency checks.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2203.11171",
+    "https://arxiv.org/abs/2303.08896",
+    "https://arxiv.org/abs/2203.02155",
+    "https://arxiv.org/abs/2403.18802"
+  ]
+}

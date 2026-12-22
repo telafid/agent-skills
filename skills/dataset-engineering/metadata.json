@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Build a dataset for finetuning or evaluation. The agent fixes the training type and record format, scores the plan on quality, coverage and quantity, sizes the data with a pilot and a scaling curve, and writes annotation guidelines. It verifies synthetic data before it is kept, processes data cheap-first, removes exact and near duplicates with a bundled MinHash script, and checks the test set for leakage.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://en.wikipedia.org/wiki/MinHash",
+    "https://en.wikipedia.org/wiki/Locality-sensitive_hashing",
+    "https://en.wikipedia.org/wiki/Jaccard_index",
+    "https://arxiv.org/abs/2107.06499"
+  ]
+}

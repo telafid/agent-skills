@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Grow an LLM application from one model call to a production system, one component at a time. The agent sets a baseline, maps measured failures to components, adds context, guardrails, a router, a gateway, caches and agent loops in that order, then adds metrics, logs, traces and drift checks, and adds orchestration last. Architecture depth for security and retrieval stays in separate skills.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/"
+  ]
+}
