@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "This skill guides the design and debugging of LLM agents. It checks whether an agent is justified, builds a tool inventory with ablation, separates planner, validator and executor, and chooses control flows and reflection points. It also estimates compound error, measures failure classes, sizes memory tiers and gates write actions with approval, and it leaves attacks out of scope.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2210.03629",
+    "https://arxiv.org/abs/2303.11366"
+  ]
+}

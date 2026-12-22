@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Write, repair and version production prompts. The agent fixes the task and the output contract, builds a zero-shot baseline, adds examples and reasoning only for measured misses, places context and decomposes tasks when needed, and stores each prompt with metadata. Each change is accepted only when a paired eval run on fixed data shows a gain end to end.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2201.11903",
+    "https://arxiv.org/abs/2307.03172",
+    "https://arxiv.org/abs/2303.17651"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Design how an AI product collects and uses user feedback. The agent names the purpose of each signal, maps explicit and implicit actions to signals with their biases, places feedback controls and sets consent and context capture. It also checks ratings and votes for bias and feedback loops before it uses them for evals, personalization or training.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2203.02155",
+    "https://arxiv.org/abs/2310.13548"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Choose a foundation model for one application. The agent writes a task profile, separates hard from soft attributes, checks licenses, decides between a commercial API and self-hosting, checks size, language and cost fit, shortlists with public benchmarks while screening for contamination, compares the short list on a private test and plans monitoring after each model change.",
+  "references": [
+    "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+    "https://arxiv.org/abs/2203.15556",
+    "https://arxiv.org/abs/2401.04088"
+  ]
+}

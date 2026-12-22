@@ -36,6 +36,24 @@
       ]
     },
     {
+      "title": "AI applications",
+      "description": "Skills that plan, build, adapt and run applications on foundation models, from the first decision to production.",
+      "skills": [
+        "ai-use-case-planning",
+        "model-selection",
+        "prompt-design",
+        "llm-output-control",
+        "rag-design",
+        "agent-design",
+        "llm-finetuning",
+        "dataset-engineering",
+        "inference-optimization",
+        "llm-security",
+        "ai-app-architecture",
+        "user-feedback-design"
+      ]
+    },
+    {
       "title": "Machine learning",
       "description": "Skills that train, explain and evaluate models without leakage, from classic ML to transformers, graphs, time series and reinforcement learning.",
       "skills": [

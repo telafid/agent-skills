@@ -17,6 +17,7 @@ Ask the user, or infer and state:
 - The reader of the result and the action that each outcome causes.
 - The smallest change that matters. Example: "a 3 point gain in task success". This number sets the size of the set in step 4.
 - The constraints: cost per run, latency, run time, privacy of the data.
+- The business value of a metric point. Read the business value section of the [method guide](references/llm-evaluation-methods.md) when the decision needs a launch threshold.
 
 If no decision exists yet, say so. Propose one before you build anything.
 
@@ -58,6 +59,8 @@ Use the cheapest grader that gives correct grades. Go down this list only when t
 
 For agents, grade the final state of the environment when you can, not only the text of the answer. Also grade the cost: steps, tokens, tool errors and time.
 
+When the criterion needs component scores, functional correctness, similarity, perplexity, factual consistency, instruction following or a judge that changes over time, read the matching section of the [method guide](references/llm-evaluation-methods.md) before you pick the grader.
+
 ## 6. Run the eval so that runs compare
 
 - Fix and record the model version, the prompt (or its hash), the decoding settings, the tool set, the data version and the grader version.
@@ -72,6 +75,7 @@ For agents, grade the final state of the environment when you can, not only the 
 - Report each slice and the costly-case set apart from the average.
 - Read failures. Read at least 20 failed items from the candidate and 20 items where the candidate and the baseline disagree. Sort the failures into types. Report the counts of each type.
 - When you compare many prompts or models, correct for the number of comparisons, or confirm the winner on a fresh set. The best of 10 candidates on one set is too optimistic.
+- When you rank systems by votes or win rates, read the comparative section of the [method guide](references/llm-evaluation-methods.md) before you name a winner.
 - Write the conclusion in terms of the decision from step 1. Include the effect, its interval, the guardrails and the known gaps of the set.
 
 ## 8. Keep the eval useful
