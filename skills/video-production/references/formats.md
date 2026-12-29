@@ -12,6 +12,7 @@ Choose the format from the place where the viewer watches, not from the topic. S
 
 - A video longer than 3 minutes loses most viewers before the end. Split it into chapters of 1 to 3 minutes, one video per task or per question.
 - A tutorial can be longer per scene, because the viewer follows the steps. Keep each step in its own scene.
+- In a horizontal frame, use the width. Put the subject in two columns (the object and its number, before and after, the screen and its label), or make it span most of the content band. A layout copied from a vertical scene leaves most of a wide frame empty.
 - If the user needs two formats, write one script and build two projects. Lay out the scenes again for each format. Do not stretch or crop one into the other.
 
 ## 2. Respect the safe area

@@ -94,3 +94,17 @@ This example is a scene in the vertical format (1080 × 1920). For another forma
 - The `/hyperframes-cli` skill: all commands (`check`, `snapshot`, `preview`, `render`, `timeline`).
 - The `/media-use` skill: sound effects, music and transcription.
 - `npx hyperframes docs <topic>`: a quick reference in the terminal, with no internet.
+
+## 6. Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Chrome does not start, and the error names `~/.cache` | HyperFrames refuses a cache folder that other users can write to (for example mode 775) | Use the system Chrome: `HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome`. Or ask the user to run `chmod 755 ~/.cache`. Do not change the permissions yourself |
+| `transcribe` fails to build whisper.cpp | `cmake` or a compiler is missing | Ask the user to install `cmake`, or install Parakeet with `npx hyperframes models install parakeet` |
+| Parakeet refuses its model folder | The same cache permission check | The same fixes as for Chrome |
+| No transcriber works | All of the above | Make a transcript with another local Whisper tool. Save it as `assets/transcript.json`, a list of `{ "text", "start", "end" }` in seconds. `npx hyperframes transcribe <file>.srt` also imports a transcript |
+| `words` warns about spread times | The transcript split a word ("62" "%") or misheard it | `words` joins split tokens. For a misheard word, write the sentence again and run `voice` |
+| A word sounds wrong but the text did not change | Piper gives a slightly different take each run | `video.py voice <project> --force <id>` |
+| The video is longer than the brief | The voice is faster or slower than the estimate | Read the rate that `voice` prints, then cut words |
+
+Run `npx hyperframes doctor` first. It checks Node, ffmpeg, Chrome and the cache folders.

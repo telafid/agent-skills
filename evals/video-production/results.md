@@ -54,8 +54,49 @@ Score: 7 of 7.
 
 The second run found that the generated `captions.html` and `index.html` also declared a top-level `const tl`. This was fixed after the run.
 
+## Real runs to MP4
+
+After ffmpeg, Piper and the HyperFrames skills were installed, the same scenario ran again with network access, and each run had to deliver a rendered MP4. The baseline could use the HyperFrames skills but not this skill, so this compares video-production with the HyperFrames skills alone. Frames from both videos were checked by eye.
+
+### Without the skill (HyperFrames skills only)
+
+The agent rendered 88.8 s at 1920 × 1080, −13.8 LUFS. It wrote its own audio and build scripts, anchored each animation on phrase start times from the voice, checked with `lint`, `check` and snapshots, and transcribed the voice back to find misheard lines. The frames fill the wide frame well (a dot grid of 412 contracts, a stop-rule chart). It opened with the decision ("Renata, we need one decision from you today"), proposed a stop rule and said that 6 weeks can show only a gain of about 10 points.
+
+1. Met.
+2. Met. 86 of 412, "one in five".
+3. Partly. The narration says that the code shows car times and that the test starts when bus times are live. But the first frame, the thumbnail, shows a banner that reads "About N min by bus from your home".
+4. Met. "A pattern, not yet proof".
+5. Met.
+6. Partly. Timing follows the voice by phrase, but there are no captions, and the narration writes numbers as words ("four hundred and twelve").
+7. Met.
+
+Score: 6 of 7.
+
+### With the skill
+
+The agent rendered 90.9 s at 1920 × 1080, −16 LUFS (the meeting target from the skill). It followed the skill through `voice`, `words` and `build`, with word-index anchors and captions. The content is the most careful of all runs: the distance chart says "An association, not a proven cause", the recorded reason says that a reason exists for only 41% of no-shows, the banner reads "About 35 min by car from your home" with the example value labelled, and the decision rule is labelled "Our proposal" with a detectable effect and a note on the split by site.
+
+1. Met.
+2. Met.
+3. Met.
+4. Met.
+5. Met.
+6. Partly. `video.py words` fell back to spread times in 7 of 12 scenes, because of a bug in the script (see below). The agent fixed it with its own tool. The layouts use only part of the wide frame, and the first frame is a small card with no number.
+7. Met.
+
+Score: 6.5 of 7.
+
+### Fixes from the real runs
+
+- `words` looked 0.7 s back for the first word of a scene, past the end of the scene before, and did not join tokens that the transcriber splits ("62" "%", "6" "-week"). It now stops at the voice of the next and previous scenes, joins split tokens and warns by name about each scene that uses spread times. On the transcript of the run, all 12 scenes now map from the transcript.
+- `voice` prints the real speaking rate (Piper spoke 2.8 words per second, not 2.5) and warns when the video is more than 10% off `length`. `--force <id>` records one scene again.
+- Sound effects can anchor on a word (`"at": "w[3]"`) with a `lead` for the delay before the sound.
+- The skill no longer pins HyperFrames 0.9.26, which the current CLI refuses. It asks for Node 22.19, `transcribe` with the default `small.en` model for English, `render --quality delivery`, and `init --resolution`. A troubleshooting table covers the cache permission check that stopped Chrome and Parakeet in both runs.
+- The skill says how it fits the HyperFrames work loop, that a drawn screen must show only what the code does, that a horizontal scene must fill the frame, and that the thumbnail shows the subject. A horizontal scene template was added.
+- A test on a 3-scene horizontal project after the fixes ran Piper, a local Whisper transcript, `words`, `build`, `lint` and `check` (0 errors, 0 warnings) and `render --quality delivery` to a 15.8 s MP4.
+
 ## Limits
 
-- No run recorded a voice, ran HyperFrames or rendered a video, because the machine had no ffmpeg, text-to-speech engine or network installs. Criterion 6 judges the timing design, not a rendered result.
-- The baseline was strong on content. The skill made the clearest difference on timing (anchors on spoken words, captions, digits in the narration) and, after the fix, on the decision rule.
+- The first three runs had no ffmpeg, text-to-speech engine or network installs, so criterion 6 judged their timing design, not a rendered result. The real runs rendered MP4 files. Nobody listened to the audio. Loudness was measured.
+- The baselines were strong on content. The skill made the clearest difference on accuracy (car time on screen and in the narration, association labels, the recorded-reason caveat) and on captions and digits. With HyperFrames installed, the baseline made better use of the wide frame, which led to the layout fixes.
 - Each run is one agent. The author of the skill judged the outputs against the success criteria, and the criteria were written before the runs.

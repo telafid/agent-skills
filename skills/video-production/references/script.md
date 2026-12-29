@@ -24,7 +24,7 @@ The first number decides if the viewer takes the problem seriously.
 
 ## 3. Narrate only what is true in the system
 
-Each sentence about the product must be true in the code or in the approved scope. The most frequent mistake is to narrate a capability that looks obvious but that the system does not have. Before you narrate it, read the code or ask the owner of the system if it exists. Do not guess from the name of the tool or of the feature. If the capability is planned but not built, say "planned" in the narration or leave it out.
+Each sentence about the product must be true in the code or in the approved scope. The most frequent mistake is to narrate a capability that looks obvious but that the system does not have. Before you narrate it, read the code or ask the owner of the system if it exists. Do not guess from the name of the tool or of the feature. If the capability is planned but not built, say "planned" in the narration or leave it out. The same rule applies to the images. A mock-up of the product shows only what the code does today, unless it has a "planned" label.
 
 ## 4. Write for the ear
 

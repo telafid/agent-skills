@@ -2,7 +2,7 @@
 """Narrated video helper: record the voice, time each word and build the HyperFrames project.
 
 Steps:
-  voice     <project>   synthesize one clip per scene, join them into assets/narration.wav, write timeline.json
+  voice     <project> [--force <id>]   synthesize one clip per scene, join them into assets/narration.wav, write timeline.json
   estimate  <project>   no voice engine yet: write a provisional timeline.json and words.json from the word count
   words  <project>   map assets/transcript.json onto the script words, write words.json, print the anchors
   build  <project>   write compositions/captions.html and index.html from timeline.json and words.json
@@ -149,8 +149,11 @@ def synth(text, voice, out_wav):
     return True
 
 
-def cmd_voice(project):
+def cmd_voice(project, force=()):
     cfg = load(project)
+    unknown = set(force) - {s["id"] for s in cfg["scenes"]}
+    if unknown:
+        sys.exit(f"--force names scenes that are not in scenes.json: {', '.join(sorted(unknown))}")
     voice = resolve_voice(cfg.get("voice", "system"), cfg.get("language", "en"))
     vdir = project / "assets" / "voice"
     vdir.mkdir(parents=True, exist_ok=True)
@@ -159,6 +162,8 @@ def cmd_voice(project):
         key = hashlib.sha1(f"{voice[0]}:{voice[1]}|{scene['text']}".encode()).hexdigest()[:12]
         wav = vdir / f"{scene['id']}.wav"
         stamp = vdir / f"{scene['id']}.key"
+        if scene["id"] in force:
+            stamp.unlink(missing_ok=True)
         if not wav.exists() or not stamp.exists() or stamp.read_text() != key:
             if synth(scene["text"], voice, wav):
                 stamp.write_text(key)
@@ -192,12 +197,19 @@ def cmd_voice(project):
         w.setframerate(SAMPLE_RATE)
         w.writeframes(mix.tobytes())
     (project / "timeline.json").write_text(json.dumps({"total": total, "scenes": scenes}, ensure_ascii=False, indent=1))
-    print(f"{len(scenes)} scenes, {total} s")
+    n_words = sum(len(s["text"].split()) for s in scenes)
+    speech = sum(s["voice_off"] - s["voice_on"] for s in scenes)
+    print(f"{len(scenes)} scenes, {total} s, {n_words} words, {n_words / speech:.2f} words/s of speech")
+    if cfg.get("length"):
+        diff = total - cfg["length"]
+        if abs(diff) > 0.1 * cfg["length"]:
+            print(f"warning: the video is {total} s and the brief says {cfg['length']} s. "
+                  f"Change about {abs(diff) * n_words / total:.0f} words, then run voice again.", file=sys.stderr)
     for s in scenes:
         print(f"  {s['id']}: starts at {s['start']} s, lasts {s['dur']} s")
 
 
-WORDS_PER_SECOND = 2.5
+WORDS_PER_SECOND = 2.7
 
 
 def cmd_estimate(project):
@@ -227,14 +239,36 @@ def cmd_estimate(project):
           "Run voice, transcribe and words before the render.")
 
 
+def merge_tokens(heard):
+    """Join tokens that a transcriber splits off a word: "62" "%", "62" "percent", "6" "-week", "work" "."."""
+    out = []
+    for w in heard:
+        text = str(w.get("text", w.get("word", ""))).strip()
+        if not text:
+            continue
+        after_number = out and out[-1]["text"][-1:].isdigit()
+        if after_number and text.lower() in ("percent", "per cent"):
+            text = "%"
+        if out and text[0] in "%-.,;:!?'’":
+            out[-1] = {"text": out[-1]["text"] + text, "start": out[-1]["start"], "end": w["end"]}
+        else:
+            out.append({"text": text, "start": w["start"], "end": w["end"]})
+    return out
+
+
 def cmd_words(project):
     tl = json.loads((project / "timeline.json").read_text())
-    heard_all = json.loads((project / "assets" / "transcript.json").read_text())
-    words = []
+    if tl.get("provisional"):
+        sys.exit("timeline.json is provisional (from estimate). Run the voice step first.")
+    heard_all = merge_tokens(json.loads((project / "assets" / "transcript.json").read_text()))
+    words, fallback = [], []
     for k, scene in enumerate(tl["scenes"]):
         script = scene["text"].split()
         on, off = scene["voice_on"], scene["voice_off"]
-        heard = [w for w in heard_all if on - 0.7 <= w["start"] <= off + 0.3]
+        # Never look past the voice of the scene before or after this one.
+        lo = tl["scenes"][k - 1]["voice_off"] + 0.05 if k > 0 else 0.0
+        hi = tl["scenes"][k + 1]["voice_on"] - 0.05 if k + 1 < len(tl["scenes"]) else tl["total"]
+        heard = [w for w in heard_all if max(lo, on - 0.7) <= w["start"] <= min(hi, off + 0.3)]
         if len(heard) == len(script) and heard[-1]["end"] > heard[0]["start"]:
             h0, h1 = heard[0]["start"], heard[-1]["end"]
             scale = (off - on) / (h1 - h0)
@@ -248,12 +282,17 @@ def cmd_words(project):
                 a = on + (off - on) * acc / total
                 acc += len(w) + 1
                 times.append((a, on + (off - on) * acc / total))
-            mode = "proportional"
+            mode = f"PROPORTIONAL, heard {len(heard)} words for {len(script)}"
+            fallback.append(scene["id"])
         for w, (a, b) in zip(script, times):
             words.append({"id": f"w{len(words)}", "scene": k, "text": w, "start": round(a, 3), "end": round(b, 3)})
         local = " ".join(f"{w['text']}@{w['start'] - scene['start']:.1f}" for w in words if w["scene"] == k)
         print(f"{scene['id']} ({mode}, {scene['dur']} s): {local}")
     (project / "words.json").write_text(json.dumps(words, ensure_ascii=False, indent=1))
+    if fallback:
+        print(f"warning: {len(fallback)} scene(s) use spread times, not the transcript: {', '.join(fallback)}. "
+              "Read the transcript for these scenes. A misheard or split word is the usual cause. "
+              "Fix the sentence or the transcript, then run words again.", file=sys.stderr)
 
 
 def duration(path):
@@ -285,6 +324,17 @@ def caption_groups(words, skip):
     return [g for g in merged if g[0]["scene"] not in skip]
 
 
+def sfx_time(fx, word_times):
+    """fx["at"] is seconds inside the scene, or "w[i]" for the start of word i. "lead" moves it earlier."""
+    at = fx.get("at", 0)
+    if isinstance(at, str) and at.startswith("w[") and at.endswith("]"):
+        i = int(at[2:-1])
+        if i >= len(word_times):
+            sys.exit(f'sfx "{fx["name"]}" is anchored on {at}, but the scene has {len(word_times)} words.')
+        at = word_times[i]
+    return max(0.0, float(at) - fx.get("lead", 0.0))
+
+
 def cmd_build(project):
     cfg = load(project)
     tl = json.loads((project / "timeline.json").read_text())
@@ -298,6 +348,10 @@ def cmd_build(project):
     ink, accent = cfg.get("ink", "#1F2937"), cfg.get("accent", "#2163A5")
     font = cfg.get("font", "Poppins")
 
+    local = {}
+    for w in words:
+        sc = tl["scenes"][w["scene"]]
+        local.setdefault(sc["id"], []).append(round(w["start"] - sc["start"], 3))
     groups = caption_groups(words, skip)
     blocks, script = [], []
     for i, g in enumerate(groups):
@@ -349,7 +403,7 @@ def cmd_build(project):
             if not src.exists():
                 print(f"warning: assets/sfx/{fx['name']}.mp3 is missing", file=sys.stderr)
                 continue
-            at = tl["scenes"][k]["start"] + fx["at"]
+            at = tl["scenes"][k]["start"] + sfx_time(fx, local.get(scene["id"], []))
             audio.append(f'      <audio id="sfx-{n}" src="assets/sfx/{fx["name"]}.mp3" data-start="{at:.2f}" '
                          f'data-duration="{duration(src)}" data-track-index="{11 + n}" '
                          f'data-volume="{fx.get("volume", 0.35)}"></audio>')
@@ -359,10 +413,6 @@ def cmd_build(project):
     elif cfg.get("music"):
         audio.append(f'      <audio id="music" src="{escape(cfg["music"]["src"])}" data-start="0" data-duration="{total}" '
                      f'data-track-index="9" data-volume="{cfg["music"].get("volume", 0.12)}"></audio>')
-    local = {}
-    for w in words:
-        sc = tl["scenes"][w["scene"]]
-        local.setdefault(sc["id"], []).append(round(w["start"] - sc["start"], 3))
     word_times = json.dumps(local, ensure_ascii=False)
     bg = cfg.get("background", "#F3F7FC")
     lang = cfg.get("language", "en")
@@ -402,9 +452,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=["voice", "estimate", "words", "build"])
     ap.add_argument("project", nargs="?", default=".")
+    ap.add_argument("--force", action="append", default=[], metavar="SCENE_ID",
+                    help="voice: record this scene again even if its text did not change (repeat for more)")
     args = ap.parse_args()
     project = Path(args.project).resolve()
-    {"voice": cmd_voice, "estimate": cmd_estimate, "words": cmd_words, "build": cmd_build}[args.step](project)
+    if args.step == "voice":
+        cmd_voice(project, tuple(args.force))
+    else:
+        {"estimate": cmd_estimate, "words": cmd_words, "build": cmd_build}[args.step](project)
 
 
 if __name__ == "__main__":
