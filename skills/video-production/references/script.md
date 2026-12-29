@@ -31,7 +31,7 @@ Each sentence about the product must be true in the code or in the approved scop
 - One idea per sentence, with a subject, a verb and an object. A sentence cut into bullet points does not sound natural.
 - 15 to 20 words per scene, or the count for the format in [Formats](formats.md).
 - Numbers as digits ("14", "62%", "4"), because the voice reads them correctly and the caption shows the number. Write units in full ("14 kilometers", "4 points"). A voice reads "km" or "min" badly, and the transcript then mishears them.
-- Avoid hyphenated words ("no-shows", "day-one") in the narration. The transcript often splits them, and then the word times of that scene do not match. Write "people who do not start" or "on the first day".
+- Avoid hyphenated words ("no-shows", "day-one") in the narration. This includes a number used as an adjective: the transcript writes "6 week test" as "six-week". Write "a test of 6 weeks". The transcript often splits them, and then the word times of that scene do not match. Write "people who do not start" or "on the first day".
 - Terms from another language often get a strange pronunciation. Prefer a word in the language of the narration ("the maps app" instead of the product name).
 - Read the script aloud before you record the voice. If you trip on a sentence, the synthetic voice will trip too.
 

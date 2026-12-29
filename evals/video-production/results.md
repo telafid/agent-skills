@@ -118,6 +118,28 @@ The run reported 12 smaller gaps. These were fixed after it:
 - Write units in full ("10 kilometers"), and avoid hyphenated words in the narration, because the transcript misheard or split both.
 - Give the speaking rate per voice (Piper spoke 3.1 words per second), the minimum time a label must stay before a scene ends, a small-screen test for each format, a title card when the story starts with a person, and what to do when the preview link does not answer.
 
+## Real run with motion direction
+
+After the motion direction step (based on OpenMotion) was added, the scenario ran again on a fresh copy, with the same tools. An 8th criterion was written before the run:
+
+8. Key scenes show a change in their content, not only cards that enter. Scenes do not repeat one layout and entrance cycle. The handoffs between scenes are planned.
+
+The agent wrote `MOTION.md` with a visual event and a handoff for each scene, and a per-scene motion review. It rendered 88.5 s at 1920 × 1080, −16.2 LUFS. `video.py words` mapped all 13 scenes from the transcript after one sentence was rewritten ("6 week" was transcribed as "six-week"). The final `check` gave 0 errors.
+
+The visual events came from the content. The banner opens inside the job post and pushes Apply down. 412 dots become a grid and 86 go hollow on "86". The 62% bar stops short and the 28-point gap fills orange. The "by car" text is underlined while the "By bus: planned" chip stays grey. A dashed frame closes round the pilot charts with "no control group". Three handoffs continue the same object (the worker becomes one dot that shrinks into the grid, the banner stays in place and grows, the split tiles become two bars), and the close shows the tiles in their latest state.
+
+1. to 7. Met, as in the rerun above.
+8. Met. One small fault: some tiles pass over each other during the 0.7 s split in the test scene.
+
+Score: 8 of 8.
+
+The run reported these gaps, fixed after it:
+
+- `sfx.at` could not mark the moment a movement lands. It now takes `"w[i]+seconds"`.
+- The `/hyperframes` motion guide limits hard cuts to a third of the seams. The skill now says to choose each handoff by its content and record the reason.
+- A launcher in a zsh variable does not split into words. The skill now shows a wrapper script.
+- The skill now names `HYPERFRAMES_NO_TELEMETRY=1`, sets the hidden first state in CSS (not `tl.set` at time 0), sends the stderr of `check --json` away, and gives "6 week test" as a hyphen trap.
+
 | Run | Rendered | Score |
 | --- | --- | --- |
 | Without the skill, no tools | no | 6.5 of 7 |
@@ -126,6 +148,7 @@ The run reported 12 smaller gaps. These were fixed after it:
 | HyperFrames skills only, real tools | yes | 6 of 7 |
 | With the skill, real tools | yes | 6.5 of 7 |
 | With the fixed skill, real tools | yes | 7 of 7 |
+| With motion direction, real tools | yes | 8 of 8 |
 
 ## Limits
 
