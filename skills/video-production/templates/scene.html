@@ -1,0 +1,28 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Poppins", sans-serif; color: #1F2937; }
+    #SCENE-card { position: absolute; left: 110px; top: 300px; width: 860px; height: 330px; background: #FFFFFF; border: 3px solid #DEE6F0; border-radius: 32px; box-shadow: 0 10px 30px rgba(31,41,55,.08); }
+    #SCENE-title { position: absolute; left: 48px; top: 40px; font-size: 64px; font-weight: 700; }
+    #SCENE-support { position: absolute; left: 48px; top: 150px; font-size: 36px; color: #647080; }
+    #SCENE-badge { position: absolute; left: 270px; top: 760px; width: 540px; height: 96px; border-radius: 48px; background: #1B8A4C; color: #FFFFFF; font-size: 38px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  </style>
+  <!-- Replace SCENE with the scene id from scenes.json, and the width and height with the size of the format. Pick each anchor by word index from the output of `video.py words`. Positions here are for the vertical format. -->
+  <div id="root" data-composition-id="SCENE" data-width="1080" data-height="1920">
+    <div id="SCENE-card">
+      <div id="SCENE-title">Card title</div>
+      <div id="SCENE-support">Support text</div>
+    </div>
+    <div id="SCENE-badge">Badge that enters on its word</div>
+  </div>
+  <script>
+    (() => {
+      // w[i] is the second, inside this scene, at which the voice starts word i (0 = first word).
+      // video.py build writes window.__words from words.json, so the anchors follow the voice.
+      const w = window.__words["SCENE"];
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#SCENE-card", { y: 40 }, { y: 0, duration: 0.55, ease: "power3.out" }, 0);
+      tl.fromTo("#SCENE-badge", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)" }, w[5]);
+      window.__timelines["SCENE"] = tl;
+    })();
+  </script>
+</template>
