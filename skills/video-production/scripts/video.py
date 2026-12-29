@@ -12,6 +12,7 @@ import array
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -325,13 +326,18 @@ def caption_groups(words, skip):
 
 
 def sfx_time(fx, word_times):
-    """fx["at"] is seconds inside the scene, or "w[i]" for the start of word i. "lead" moves it earlier."""
+    """fx["at"] is seconds inside the scene, "w[i]" for the start of word i, or "w[i]+0.35" for a time after it.
+    "lead" moves it earlier. A negative lead moves it later."""
     at = fx.get("at", 0)
-    if isinstance(at, str) and at.startswith("w[") and at.endswith("]"):
-        i = int(at[2:-1])
+    if isinstance(at, str):
+        m = re.fullmatch(r"\s*w\[(\d+)\]\s*(?:([+-])\s*([\d.]+))?\s*", at)
+        if not m:
+            sys.exit(f'sfx "{fx["name"]}": "at" must be seconds, "w[i]" or "w[i]+seconds", not "{at}".')
+        i = int(m.group(1))
         if i >= len(word_times):
             sys.exit(f'sfx "{fx["name"]}" is anchored on {at}, but the scene has {len(word_times)} words.')
-        at = word_times[i]
+        offset = float(m.group(3) or 0) * (-1 if m.group(2) == "-" else 1)
+        at = word_times[i] + offset
     return max(0.0, float(at) - fx.get("lead", 0.0))
 
 

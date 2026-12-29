@@ -82,7 +82,7 @@ Decide what each sound does before you choose it:
 - **An effect** marks one visible event: a contact, a settle, a change of state. Not every movement gets a sound.
 - **Silence** gives space to a number or a decision.
 
-Put an effect on the perceptual moment (the bar stops, the badge lands), not on the start of the animation. Move the file earlier by the delay before its sound begins (`lead` in `scenes.json`). Use the same word anchor for the movement and its effect, so that both move together when the voice changes.
+Put an effect on the perceptual moment (the bar stops, the badge lands), not on the start of the animation. Anchor it as `"w[i]+<travel time>"`, and move the file earlier by the delay before its sound begins (`lead` in `scenes.json`). Use the same word anchor for the movement and its effect, so that both move together when the voice changes.
 
 ## 9. Use a reference
 

@@ -28,13 +28,14 @@ If a skill is missing or old, ask the user to run `npx hyperframes skills update
 | `/hyperframes-registry` | Ready blocks (transitions, captions, charts). Look here before you draw something new |
 | `/media-use` | Sound effects, background music and transcription |
 
-This skill decides the content, the story, the voice and the timing. The HyperFrames skills decide the format of the files and the checks. When they disagree on a file format or a command, follow HyperFrames. When the HyperFrames skills are installed, run each `npx hyperframes <command>` in this skill through their launcher, as the `/hyperframes` skill says (`node <skills folder>/hyperframes/scripts/plugin-cli.mjs <command>`).
+This skill decides the content, the story, the voice and the timing. The HyperFrames skills decide the format of the files and the checks. When they disagree on a file format or a command, follow HyperFrames. When the HyperFrames skills are installed, run each `npx hyperframes <command>` in this skill through their launcher, as the `/hyperframes` skill says (`node <skills folder>/hyperframes/scripts/plugin-cli.mjs <command>`). In zsh, a command in a variable does not split into words. Write a small wrapper script `hf` that runs `exec node <path>/plugin-cli.mjs "$@"`, and call `hf <command>`.
 
 In the HyperFrames work loop:
 
 - **Replace** the storylines, the storyboard and `SPEC.md` with the brief, `MOTION.md` and `scenes.json`.
 - **Keep** `doctor`, `memory --json`, `lint`, `check`, `snapshot --review`, `REVIEW.md` and `preview --background` before the delivery render. If the preview link does not answer, say so in the delivery note and rely on the snapshots.
-- **Ask first** before the usage note, telemetry or feedback. In a run with no user to ask, skip them.
+- **Ask first** before the usage note, telemetry or feedback. In a run with no user to ask, skip them and set `HYPERFRAMES_NO_TELEMETRY=1`.
+- **Transitions.** The `/hyperframes` motion guide limits hard cuts to a third of the seams. In this skill, choose each handoff by its content, as [Motion direction](references/motion.md#4-plan-each-handoff-between-scenes) says. A narrated argument often needs more clean hard cuts. Record the reason in `MOTION.md`.
 
 You also need Node 22.19 or later, Python 3 and `ffmpeg`. Run `npx hyperframes doctor` to check them, and read [Troubleshooting](references/tools.md#6-troubleshooting) if Chrome or the transcriber does not start. The voice comes from one of these engines:
 
@@ -132,13 +133,13 @@ When the scenes are ready, build the project: `video.py build <project>`. The sc
 
 ## 8. Sound
 
-The voice is the main sound. Give each other sound a job, as [Motion direction](references/motion.md#8-give-the-sound-a-job) says: music joins scenes, an effect marks one visible event, and silence gives space to a number. Put an effect on the perceptual moment (the bar stops, the badge lands), not on the start of the animation. List each effect in the `sfx` field of its scene, as `{ "name": "pop", "at": "w[3]", "lead": 0.08, "volume": 0.35 }`. `at` is a word index, like the animation anchors, or a number of seconds inside the scene. `lead` starts the file earlier by the delay before its sound begins, which `npx hyperframes audio <file>` measures. The files go in `assets/sfx/<name>.mp3`, from the library of the HyperFrames `/media-use` skill, together with its `CREDITS.md`. Background music comes from the HeyGen catalog and needs a free login (`npx hyperframes auth login`). Add it to `scenes.json` as `"music": { "src": "assets/music/<file>.mp3", "volume": 0.12 }`. Without a login, deliver with voice and effects only, and tell the user.
+The voice is the main sound. Give each other sound a job, as [Motion direction](references/motion.md#8-give-the-sound-a-job) says: music joins scenes, an effect marks one visible event, and silence gives space to a number. Put an effect on the perceptual moment (the bar stops, the badge lands), not on the start of the animation. List each effect in the `sfx` field of its scene, as `{ "name": "pop", "at": "w[3]", "lead": 0.08, "volume": 0.35 }`. `at` is a word index, like the animation anchors, a word index plus seconds (`"w[3]+0.35"`, the moment a movement that starts on word 3 lands), or a number of seconds inside the scene. `lead` starts the file earlier by the delay before its sound begins, which `npx hyperframes audio <file>` measures. The files go in `assets/sfx/<name>.mp3`, from the library of the HyperFrames `/media-use` skill, together with its `CREDITS.md`. Background music comes from the HeyGen catalog and needs a free login (`npx hyperframes auth login`). Add it to `scenes.json` as `"music": { "src": "assets/music/<file>.mp3", "volume": 0.12 }`. Without a login, deliver with voice and effects only, and tell the user.
 
 ## 9. Review as a viewer
 
 You wrote the video, so you know what happens. The viewer sees it once, at normal speed. The review procedure is in [Review](references/review.md). In short:
 
-1. `npx hyperframes lint` and `npx hyperframes check --json` give no errors, and you fix or justify each warning. The `composition_file_too_large` warning and the `timeline_track_too_dense` note on the generated `captions.html` are expected.
+1. `npx hyperframes lint` and `npx hyperframes check --json 2>/dev/null` give no errors (Chrome writes notices to stderr, before the JSON), and you fix or justify each warning. The `composition_file_too_large` warning and the `timeline_track_too_dense` note on the generated `captions.html` are expected.
 2. Take frames at the key moment of each scene (`npx hyperframes snapshot --at <times>`, or `snapshot --review` for contact sheets). Look at each one for text that touches other text, overlaps, content outside the safe area and empty frames.
 3. Cover the captions and check that the images alone still tell the story.
 4. Review the motion apart from the look, as [Motion direction](references/motion.md#11-review-the-motion) says. For each key scene, name the visual event that the viewer sees. If the video feels like a slide deck, find the cause in this order: expression, structure, attention, time, detail. Mark each scene as holds, needs a change or not checked, with the evidence, in `MOTION.md`.

@@ -35,7 +35,7 @@ Each format has a band for the content, a band for the captions and bands that t
 
 ## 4. Animate with a purpose
 
-The full method (visual events, motion phrases, handoffs and the review of motion) is in [Motion direction](motion.md). In short:
+The full method (visual events, motion phrases, handoffs and the review of motion) is in [Motion direction](motion.md). Set the hidden first state of an element in CSS, not with `tl.set` at time 0, which `lint` reports as `gsap_timeline_set_initial_hide`. In short:
 
 
 - **Each element enters on the word that names it.** Use the times from the `words` step of the script.
