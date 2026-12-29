@@ -1,6 +1,6 @@
 # Agent Skills
 
-A collection of 70 skills for software design, startup work, AI engineering, machine learning, data work and learning. Ask your coding agent to compare ways to refactor a checkout flow, size an A/B test, or train a model without leaking the test set.
+A collection of 71 skills for software design, startup work, AI engineering, machine learning, data work, learning and video. Ask your coding agent to compare ways to refactor a checkout flow, size an A/B test, or train a model without leaking the test set.
 
 ![An open index-card box with cards for a code diagram and a pricing grid.](assets/field-notes.webp)
 
@@ -177,6 +177,14 @@ Process skills, where the value is a change in how the agent works, have an eval
 > I want to learn how LLM inference gets faster. I want to implement it myself.
 
 A notebook in each phase keeps your text, LaTeX and diagrams for that study and phase. Run `python3 scripts/serve.py --open` from the skill folder to see your studies, progress, answers and notes in a local dashboard. The pages follow your language. [Open the skill](skills/visual-learning/SKILL.md) · [Evaluation](evals/visual-learning/results.md)
+
+## Produce a video
+
+**video-production** turns a proposal, a feature demo, a tutorial, an explainer or an update into a narrated video with captions word by word. It makes vertical videos for phone feeds, horizontal videos for meetings and docs, and square videos. The agent first writes a brief: the viewer, the outcome, the objection and the format. Then it writes the script for the voice, records it, times each word and animates each element on the word that names it. It renders with HyperFrames and reviews the frames before the final render.
+
+> Make a horizontal narrated video that asks our operations director to approve a 6-week test of the travel-time banner. She will watch it in Monday's meeting.
+
+The voice comes from macOS, from a local Piper voice or from any text-to-speech tool that saves a WAV file. [Open the skill](skills/video-production/SKILL.md) · [Evaluation](evals/video-production/results.md)
 
 ## Contributing
 

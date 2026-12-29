@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "organization": "telafid",
+  "date": "December 2026",
+  "abstract": "Produce a narrated, animated video from a script, in vertical, horizontal or square format, for a proposal, a demo, a tutorial, an explainer or an update. Covers the brief, the story for each purpose, the script for the voice, the image for each sentence, animation anchored on the spoken words, sound and a review as a viewer. Renders HTML scenes with HyperFrames and narrates with the macOS voice, a local Piper voice or a WAV from any text-to-speech tool.",
+  "references": [
+    "https://github.com/OHF-Voice/piper1-gpl",
+    "https://huggingface.co/rhasspy/piper-voices",
+    "https://gsap.com/docs/v3/",
+    "https://www.npmjs.com/package/hyperframes"
+  ]
+}

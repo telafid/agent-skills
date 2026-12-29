@@ -36,6 +36,13 @@
       ]
     },
     {
+      "title": "Video",
+      "description": "Skills that produce narrated, captioned videos in vertical, horizontal or square format, with animation anchored on the spoken words.",
+      "skills": [
+        "video-production"
+      ]
+    },
+    {
       "title": "AI applications",
       "description": "Skills that plan, build, adapt and run applications on foundation models, from the first decision to production.",
       "skills": [

@@ -1,0 +1,27 @@
+{
+  "format": "vertical",
+  "language": "en",
+  "voice": "system",
+  "font": "Poppins",
+  "background": "#F3F7FC",
+  "ink": "#1F2937",
+  "accent": "#2163A5",
+  "hold_at_end": 1.0,
+  "no_captions": ["closing"],
+  "scenes": [
+    {
+      "id": "opening",
+      "text": "Today, 28% of new hires leave before their first day of work.",
+      "sfx": [{ "name": "pop", "at": 1.2, "volume": 0.35 }]
+    },
+    {
+      "id": "proposal",
+      "text": "The proposal: show the travel time to the site before people apply.",
+      "sfx": [{ "name": "whoosh-short", "at": 0, "volume": 0.25 }]
+    },
+    {
+      "id": "closing",
+      "text": "More information before people apply. Fewer contracts that never start."
+    }
+  ]
+}
