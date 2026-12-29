@@ -25,7 +25,7 @@ The author of the video knows what happens in each scene. The viewer sees it onc
 
 1. **No captions:** cover the captions and check that the images alone tell the story.
 2. **No sound:** read only the captions and check that the decision at the end is clear.
-3. **Small screen:** look at the frames at 360 px wide (a phone) and check that all text that the viewer must read stays legible. Do this for a horizontal video too, because people open meeting links on phones.
+3. **Small screen:** for a vertical or square video, look at the frames at 360 px wide (a phone) and check that all text that the viewer must read stays legible. For a horizontal video, look at the frames at 640 px wide (a phone turned sideways or a small window). Footnotes can be hard to read there, but each number, label and title must stay legible.
 
 ## 4. Fix in the correct order
 

@@ -100,10 +100,11 @@ This example is a scene in the vertical format (1080 × 1920). For another forma
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Chrome does not start, and the error names `~/.cache` | HyperFrames refuses a cache folder that other users can write to (for example mode 775) | Use the system Chrome: `HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome`. Or ask the user to run `chmod 755 ~/.cache`. Do not change the permissions yourself |
-| `transcribe` fails to build whisper.cpp | `cmake` or a compiler is missing | Ask the user to install `cmake`, or install Parakeet with `npx hyperframes models install parakeet` |
 | Parakeet refuses its model folder | The same cache permission check | The same fixes as for Chrome |
+| Parakeet is not installed, and `transcribe` fails to build whisper.cpp | `cmake` or a compiler is missing | Install Parakeet with `npx hyperframes models install parakeet`, or ask the user to install `cmake` |
 | No transcriber works | All of the above | Make a transcript with another local Whisper tool. Save it as `assets/transcript.json`, a list of `{ "text", "start", "end" }` in seconds. `npx hyperframes transcribe <file>.srt` also imports a transcript |
-| `words` warns about spread times | The transcript split a word ("62" "%") or misheard it | `words` joins split tokens. For a misheard word, write the sentence again and run `voice` |
+| `words` warns about spread times | The transcript split a word ("62" "%", "no" "shows") or misheard it | `words` joins tokens that start with a mark ("%", "-week"). For a misheard or hyphenated word, write the sentence again and run `voice` |
+| The preview link answers 401 or does not load | The Studio server needs a session that the run does not have | Rely on `snapshot --review`. Give the user the command to start the preview |
 | A word sounds wrong but the text did not change | Piper gives a slightly different take each run | `video.py voice <project> --force <id>` |
 | The video is longer than the brief | The voice is faster or slower than the estimate | Read the rate that `voice` prints, then cut words |
 
