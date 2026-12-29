@@ -27,11 +27,15 @@ The author of the video knows what happens in each scene. The viewer sees it onc
 2. **No sound:** read only the captions and check that the decision at the end is clear.
 3. **Small screen:** for a vertical or square video, look at the frames at 360 px wide (a phone) and check that all text that the viewer must read stays legible. For a horizontal video, look at the frames at 640 px wide (a phone turned sideways or a small window). Footnotes can be hard to read there, but each number, label and title must stay legible.
 
-## 4. Fix in the correct order
+## 4. Review the motion
+
+Judge the visual appeal and the motion organization apart, and diagnose a slide-deck feel in the order that [Motion direction](motion.md#11-review-the-motion) gives. Record each finding with its place, observation, impact, cause, change and check.
+
+## 5. Fix in the correct order
 
 Fix the text first, then the timing, then the visual detail. Take again only the frames that changed and look again. If a fix does not work, compare the frames from before and after, and change only the line that causes the problem.
 
-## 5. Write the delivery note
+## 6. Write the delivery note
 
 With the video, write a few lines that give:
 

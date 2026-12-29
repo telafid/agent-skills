@@ -180,11 +180,11 @@ A notebook in each phase keeps your text, LaTeX and diagrams for that study and 
 
 ## Produce a video
 
-**video-production** turns a proposal, a feature demo, a tutorial, an explainer or an update into a narrated video with captions word by word. It makes vertical videos for phone feeds, horizontal videos for meetings and docs, and square videos. The agent first writes a brief: the viewer, the outcome, the objection and the format. Then it writes the script for the voice, records it, times each word and animates each element on the word that names it. It renders with HyperFrames and reviews the frames before the final render.
+**video-production** turns a proposal, a feature demo, a tutorial, an explainer or an update into a narrated video with captions word by word. It makes vertical videos for phone feeds, horizontal videos for meetings and docs, and square videos. The agent first writes a brief: the viewer, the outcome, the objection and the format. Then it writes the script for the voice, records it, times each word and directs the motion: each key scene gets a visible change in its content, a motion phrase and a planned handoff, recorded in a `MOTION.md` that the next video can reuse as a reference. Each element enters on the word that names it. It renders with HyperFrames and reviews the frames before the final render.
 
 > Make a horizontal narrated video that asks our operations director to approve a 6-week test of the travel-time banner. She will watch it in Monday's meeting.
 
-The voice comes from macOS, from a local Piper voice or from any text-to-speech tool that saves a WAV file. [Open the skill](skills/video-production/SKILL.md) · [Evaluation](evals/video-production/results.md)
+The voice comes from macOS, from a local Piper voice or from any text-to-speech tool that saves a WAV file. The motion method is original text based on the director and Motion.md guides of OpenMotion. [Open the skill](skills/video-production/SKILL.md) · [Evaluation](evals/video-production/results.md)
 
 ## Contributing
 
@@ -202,6 +202,8 @@ The founder skills are original text based on workflows by Emotix. Each links to
 The machine learning, data and research skills are original text and code based on workflows from K-Dense’s Scientific Agent Skills. Each links to the source revision in its metadata. The markdown-mermaid-writing and timesfm-forecasting workflows come from Clayton Young (Superior Byte Works), and the exa-search workflow comes from Exa. [Scientific Agent Skills](https://github.com/k-dense-ai/scientific-agent-skills)
 
 The AI application skills are original text and code based on ideas from Chip Huyen's *AI Engineering* (O'Reilly, 2025). They do not include text from the book. [AI Engineering](https://www.oreilly.com/library/view/ai-engineering/9781098166298/)
+
+The motion direction method in video-production is original text based on the director, Motion.md and review guides of OpenMotion by nexu-io (Apache 2.0). [OpenMotion](https://github.com/nexu-io/openmotion)
 
 The visual-learning skill includes KaTeX 0.19.1 for math, unchanged and with its MIT license. [KaTeX](https://katex.org)
 
