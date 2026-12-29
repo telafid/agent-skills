@@ -95,6 +95,38 @@ Score: 6.5 of 7.
 - The skill says how it fits the HyperFrames work loop, that a drawn screen must show only what the code does, that a horizontal scene must fill the frame, and that the thumbnail shows the subject. A horizontal scene template was added.
 - A test on a 3-scene horizontal project after the fixes ran Piper, a local Whisper transcript, `words`, `build`, `lint` and `check` (0 errors, 0 warnings) and `render --quality delivery` to a 15.8 s MP4.
 
+## Real rerun with the fixed skill
+
+The same scenario ran once more with the skill after the fixes above, on a fresh copy of the folder, with the same tools. The agent rendered 86.7 s at 1920 × 1080, −16.3 LUFS. `video.py words` mapped all 12 scenes from the transcript, with no spread times. The final `check` gave 0 errors and one expected warning on the generated `captions.html`. Frames were checked by eye.
+
+The first frame is a title card that reads "Approve a 6-week banner test?". The banner limit is a scene of two cards, "In the code today: By car" and "Planned: By bus", with "Most of our workers go by bus". The distance chart says "A pattern, not proof of cause". The recorded-reason scene shows that only 41% of no-shows have a reason. The decision scene shows a win rule and a stop rule under "Proposal: rule fixed before the test starts", and the next scene gives "9 pts, smallest rise that 6 weeks can detect" with "The site split raises it".
+
+1. Met.
+2. Met.
+3. Met, in the narration and on the screen.
+4. Met.
+5. Met.
+6. Met. Word anchors from the transcript in every scene, sound effects anchored on words, captions in the band, a first frame with the decision. Most layouts use the width. A few scenes (the first shift list, the site grid) still sit on the left half.
+7. Met.
+
+Score: 7 of 7.
+
+The run reported 12 smaller gaps. These were fixed after it:
+
+- Run each `npx hyperframes` command through the launcher of the HyperFrames skills, and list which steps of the HyperFrames work loop the skill replaces, keeps or asks about first.
+- Always pass the model to `transcribe`, because `small.en` translates other languages. Parakeet comes first when it is installed.
+- Write units in full ("10 kilometers"), and avoid hyphenated words in the narration, because the transcript misheard or split both.
+- Give the speaking rate per voice (Piper spoke 3.1 words per second), the minimum time a label must stay before a scene ends, a small-screen test for each format, a title card when the story starts with a person, and what to do when the preview link does not answer.
+
+| Run | Rendered | Score |
+| --- | --- | --- |
+| Without the skill, no tools | no | 6.5 of 7 |
+| With the skill, no tools, first version | no | 6.5 of 7 |
+| With the skill, no tools, after the first fixes | no | 7 of 7 |
+| HyperFrames skills only, real tools | yes | 6 of 7 |
+| With the skill, real tools | yes | 6.5 of 7 |
+| With the fixed skill, real tools | yes | 7 of 7 |
+
 ## Limits
 
 - The first three runs had no ffmpeg, text-to-speech engine or network installs, so criterion 6 judged their timing design, not a rendered result. The real runs rendered MP4 files. Nobody listened to the audio. Loudness was measured.

@@ -20,7 +20,7 @@ The purpose of the video selects the structure. Find the purpose from the outcom
 4. How it works today, and why that does not solve it.
 5. The proposal, shown in the product.
 6. What changes and what stays the same, with the answer to the objection.
-7. How we will know that it worked: the groups, the metric, the success criterion and the stop rule, written before the test. Say the smallest effect that the test can detect. If the plan does not have a rule, propose one and say that it is a proposal. If the test assigns sites, stores or teams, not people, the detectable effect is larger than for the same number of people. Say so, and ask how many units there are.
+7. How we will know that it worked: the groups, the metric, the success criterion and the stop rule, written before the test. Say the smallest effect that the test can detect. If the plan does not have a rule, propose one and say that it is a proposal. If the test assigns sites, stores or teams, not people, the detectable effect is larger than for the same number of people. Say so, and ask how many units there are. If you cannot ask, give the effect for individual people, say that the split makes it larger, and put the question in the delivery note.
 8. A closing sentence that repeats the decision.
 
 ## 3. Demo
