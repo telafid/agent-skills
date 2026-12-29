@@ -28,10 +28,12 @@ If a skill is missing or old, ask the user to run `npx hyperframes skills update
 | `/hyperframes-registry` | Ready blocks (transitions, captions, charts). Look here before you draw something new |
 | `/media-use` | Sound effects, background music and transcription |
 
-You also need Node 18 or later, Python 3 and `ffmpeg`. The voice comes from one of these engines:
+This skill decides the content, the story, the voice and the timing. The HyperFrames skills decide the format of the files and the checks. When they disagree on a file format or a command, follow HyperFrames. The brief in step 1 replaces the storylines and the spec of the HyperFrames work loop. Keep its review steps (`lint`, `check`, `snapshot --review`, `preview`). Do not send usage beacons or feedback unless the user agrees.
+
+You also need Node 22.19 or later, Python 3 and `ffmpeg`. Run `npx hyperframes doctor` to check them, and read [Troubleshooting](references/tools.md#6-troubleshooting) if Chrome or the transcriber does not start. The voice comes from one of these engines:
 
 - **macOS:** `say` and `afconvert`, which come with the system.
-- **Linux:** [Piper](https://github.com/OHF-Voice/piper1-gpl), which runs locally, with no cost and no key. The user installs it once with `uv tool install piper-tts` (or `pipx install piper-tts`). On the first narration, the script downloads the default voice for the language (about 60 MB) to `~/.cache/video-production/piper`.
+- **Linux:** [Piper](https://github.com/OHF-Voice/piper1-gpl), which runs locally, with no cost and no key. The user installs it once with `uv tool install --python 3.12 piper-tts` (or `pipx install piper-tts`). Python 3.12 avoids a missing `onnxruntime` build for newer Python versions. On the first narration, the script downloads the default voice for the language (about 60 MB) to `~/.cache/video-production/piper`.
 - **Any text-to-speech tool:** a tool in the session that saves a WAV file, for example a cloud voice. Use it when the user prefers it or the session has it.
 
 If a tool is missing, do all steps that do not need it and tell the user which steps are left and which command installs the tool. Without a voice engine, use the `estimate` step in step 4 and build on that provisional timing.
@@ -57,15 +59,15 @@ A proposal for a test also needs a decision rule written before the test: the su
 
 ## 3. Write for the voice
 
-The voice speaks the script, so write as people speak. Use short, complete sentences, one idea per sentence and 15 to 20 words per scene. The content rules are in [Script](references/script.md). These three mistakes break most videos:
+The voice speaks the script, so write as people speak. Use short, complete sentences, one idea per sentence and the word count per scene for the format in [Formats](references/formats.md). The content rules are in [Script](references/script.md). These three mistakes break most videos:
 
 - **A weak number at the start.** A small rate makes a large problem look small. Prefer a volume or a difference between groups. Check what the number measures before you use it.
 - **A promise that the product does not keep.** Each sentence about the product must be true in the code or in the approved scope. Read the code, or ask the owner, before you narrate a capability.
 - **Numbers written as words.** Use digits. The voice reads them correctly and the caption shows the number.
 
-Create the project first, because `init` expects a new folder: `npx hyperframes@0.9.26 init <project> --skip-skills --skill=hyperframes`. Then write the script in `<project>/scenes.json`, one scene per sentence. Start from [`templates/scenes.json`](templates/scenes.json). Set `format` (`vertical`, `horizontal` or `square`) and `language` (for example `"en"` or `"pt"`).
+Create the project first, because `init` expects a new folder: `npx hyperframes init <project> --resolution <landscape|portrait|square> --skip-skills --skip-transcribe --non-interactive`. Use `landscape` for `horizontal` and `portrait` for `vertical`. Do not pin an old version of HyperFrames. Then write the script in `<project>/scenes.json`, one scene per sentence. Start from [`templates/scenes.json`](templates/scenes.json). Set `format` (`vertical`, `horizontal` or `square`) and `language` (for example `"en"` or `"pt"`).
 
-Fit the length in the brief before you record. The voice speaks about 2.5 words per second, so 90 seconds is about 200 words for all scenes. Cut a scene before you make the sentences faster.
+Fit the length in the brief before you record. A synthetic voice speaks about 2.5 to 2.8 words per second, so 90 seconds is about 200 to 230 words for all scenes. Set `"length"` in `scenes.json` to the length in seconds. The `voice` step prints the real rate and warns if the video is more than 10% off. Cut a scene before you make the sentences faster.
 
 ## 4. Record the voice and time each word
 
@@ -74,12 +76,12 @@ The speech sets the length of each scene, not an estimate. That is why the voice
 1. Choose the voice in `scenes.json`:
    - `"voice": "system"` is the default. On macOS it uses the system voice, which can be a Siri voice that the user selects in System Settings, Accessibility, Spoken Content. You can also give a macOS voice by name, for example `"voice": "Samantha"`. On Linux it uses the default Piper voice for `language` (`en_US-lessac-medium` for English, `pt_BR-faber-medium` for Portuguese).
    - `"voice": "piper:<voice>"` selects a Piper voice, for example `"piper:en_US-ryan-high"` or `"piper:pt_BR-cadu-medium"`. This also works on macOS.
-   - `"voice": "file"` uses clips from another text-to-speech tool. See step 2.
-2. Record the narration: `python3 <skill folder>/scripts/video.py voice <project>`. The script writes `assets/narration.wav` and `timeline.json`, with the start and the length of each scene. On a second run, it records again only the scenes whose text changed.
+   - `"voice": "file"` uses clips from another text-to-speech tool. See the next step.
+2. Record the narration: `python3 <skill folder>/scripts/video.py voice <project>`. The script writes `assets/narration.wav` and `timeline.json`, with the start and the length of each scene. On a second run, it records again only the scenes whose text changed. To record a scene again with the same text, add `--force <id>`.
    With `"voice": "file"`, the script does not record. It lists each scene that has no clip, with the text and the path `assets/voice/<id>.input.wav`, and exits with code 2. For each scene in the list, call the text-to-speech tool with the exact scene text and copy the WAV file to that path. Then run `voice` again. Use the same voice for all scenes. If the tool fails, change to `"voice": "system"`, run `voice` again and tell the user the error that the tool gave. The script then records all scenes with the system voice, so the video does not mix two voices.
-3. Transcribe, in the project folder: `npx hyperframes transcribe assets/narration.wav --model small --language <language> --json`.
+3. Transcribe, in the project folder: `npx hyperframes transcribe assets/narration.wav --language <language> --json`. For English, the default Whisper model `small.en` is correct. For another language, add `--model small`. The command writes `assets/transcript.json`. If it fails, see [Troubleshooting](references/tools.md#6-troubleshooting).
 4. Read all of the transcript. A word that the transcript got wrong is usually a bad pronunciation, often a product name in another language. Write the sentence again and go back to step 2.
-5. Get the word times: `video.py words <project>`. It prints each word with the second, inside its scene, at which the voice says it. These numbers are the anchors of the animations.
+5. Get the word times: `video.py words <project>`. It prints each word with the second, inside its scene, at which the voice says it. These numbers are the anchors of the animations. If it warns that a scene uses spread times, the transcript and the script have a different word count in that scene. Read that part of the transcript, fix the cause and run `words` again. Do not build on spread times.
 
 If there is no voice engine yet, run `video.py estimate <project>` in place of steps 2 to 5. It writes a provisional `timeline.json` and `words.json` from the word count, so that you can build and check the scenes. Never render a provisional build. Run the real voice steps first.
 
@@ -90,36 +92,38 @@ For each sentence, first find the shape of the information. Then choose the imag
 - The image shows what the voice says, at the moment the voice says it. Put text on the screen only for what the speech does not carry alone: a number, the label of an object, a state.
 - One subject per scene, large, in the center of the safe area of the format.
 - Show the real thing when it exists: the product screen, the real data. Draw only what has no source. A demo or a tutorial uses real screens for most scenes.
+- A drawn screen is also a claim. It must show only what the code does today. A mock-up that shows a planned capability needs a label, for example "planned".
+- Fill the frame. In a horizontal video, the subject takes most of the content band, often in two columns. A small card in one corner of a wide frame looks empty.
 - Similar sentences get different images. If not, the video becomes repetitive.
 
 ## 6. Build the scenes on the speech
 
-Read the `/hyperframes` skill before the first scene, because it has the rules of the format. Each scene is a file `compositions/<id>.html` with the same `id` as in `scenes.json`, and the same width and height as the format. Start from [`templates/scene.html`](templates/scene.html).
+Read the `/hyperframes` skill before the first scene, because it has the rules of the format. Each scene is a file `compositions/<id>.html` with the same `id` as in `scenes.json`, and the same width and height as the format. Start from [`templates/scene.html`](templates/scene.html) for vertical or [`templates/scene-horizontal.html`](templates/scene-horizontal.html) for horizontal. For square, start from the vertical template and move the content into the square bands.
 
 When you animate:
 
 - Each element enters at the time of the word that names it. Write the anchor as a word index, `w[i]`, as in the template. `video.py build` puts the word times of each scene in `window.__words`, so the anchors follow the voice when a sentence changes. Count words as the script does: split the scene text on spaces, from 0.
 - One main movement at a time. Nothing moves while the viewer reads it.
-- The first frame is the thumbnail of the video, so the first scene starts with something on the screen.
+- The first frame is the thumbnail of the video. It shows the subject of the video at full size, for example the key number or the decision, not an empty card that fills in later.
 
 When the scenes are ready, build the project: `video.py build <project>`. The script writes the synchronized captions and `index.html`, with the scenes, the narration, the music and the sound effects from `scenes.json`.
 
 ## 7. Sound
 
-The voice is the main sound. Short effects mark only visible actions, for example a badge that enters or a change of scene. Each effect has a cause on the screen. List each effect in the `sfx` field of its scene, as `{ "name": "pop", "at": 1.2, "volume": 0.35 }`, where `at` is the second inside the scene. The files go in `assets/sfx/<name>.mp3`, from the library of the HyperFrames `/media-use` skill, together with its `CREDITS.md`. Background music comes from the HeyGen catalog and needs a free login (`npx hyperframes auth login`). Add it to `scenes.json` as `"music": { "src": "assets/music/<file>.mp3", "volume": 0.12 }`. Without a login, deliver with voice and effects only, and tell the user.
+The voice is the main sound. Short effects mark only visible actions, for example a badge that enters or a change of scene. Each effect has a cause on the screen. List each effect in the `sfx` field of its scene, as `{ "name": "pop", "at": "w[3]", "lead": 0.08, "volume": 0.35 }`. `at` is a word index, like the animation anchors, or a number of seconds inside the scene. `lead` starts the file earlier by the delay before its sound begins, which `npx hyperframes audio <file>` measures. The files go in `assets/sfx/<name>.mp3`, from the library of the HyperFrames `/media-use` skill, together with its `CREDITS.md`. Background music comes from the HeyGen catalog and needs a free login (`npx hyperframes auth login`). Add it to `scenes.json` as `"music": { "src": "assets/music/<file>.mp3", "volume": 0.12 }`. Without a login, deliver with voice and effects only, and tell the user.
 
 ## 8. Review as a viewer
 
 You wrote the video, so you know what happens. The viewer sees it once, at normal speed. The review procedure is in [Review](references/review.md). In short:
 
-1. `npx hyperframes check --json` gives no errors, and you fix or justify each warning.
-2. Take frames at the key moment of each scene (`npx hyperframes snapshot --at <times>`). Look at each one for text that touches other text, overlaps, content outside the safe area and empty frames.
+1. `npx hyperframes lint` and `npx hyperframes check --json` give no errors, and you fix or justify each warning.
+2. Take frames at the key moment of each scene (`npx hyperframes snapshot --at <times>`, or `snapshot --review` for contact sheets). Look at each one for text that touches other text, overlaps, content outside the safe area and empty frames.
 3. Cover the captions and check that the images alone still tell the story.
 4. Fix, take the frames again, and only then render.
 
 ## 9. Deliver
 
-Render with `npx hyperframes render -o renders/video.mp4`. Then normalize the loudness. Use −14 LUFS for social networks and the web, and −16 LUFS for a video that plays in a meeting or on a docs page:
+Render with `npx hyperframes render --quality delivery -o renders/video.mp4`. Then normalize the loudness. Use −14 LUFS for social networks and the web, and −16 LUFS for a video that plays in a meeting or on a docs page:
 
 ```bash
 ffmpeg -i renders/video.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:v copy -c:a aac -b:a 192k renders/video-final.mp4

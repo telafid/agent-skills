@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #1F2937; }
+    /* Content band 60 to 820 px, margins 96 px. Two columns: the object on the left, its number on the right. */
+    #SCENE-object { position: absolute; left: 96px; top: 140px; width: 820px; height: 600px; background: #FFFFFF; border: 3px solid #DEE6F0; border-radius: 28px; }
+    #SCENE-object-title { position: absolute; left: 48px; top: 44px; font-size: 56px; font-weight: 700; }
+    #SCENE-object-support { position: absolute; left: 48px; top: 130px; width: 720px; font-size: 34px; color: #647080; }
+    #SCENE-number { position: absolute; left: 1010px; top: 200px; width: 814px; font-size: 200px; font-weight: 800; line-height: 1; color: #2163A5; }
+    #SCENE-label { position: absolute; left: 1010px; top: 430px; width: 814px; font-size: 44px; font-weight: 600; }
+    #SCENE-source { position: absolute; left: 1010px; top: 700px; width: 814px; font-size: 32px; color: #647080; }
+  </style>
+  <!-- Replace SCENE with the scene id from scenes.json. Pick each anchor by word index from the output of `video.py words`. -->
+  <div id="root" data-composition-id="SCENE" data-width="1920" data-height="1080">
+    <div id="SCENE-object">
+      <div id="SCENE-object-title">The object</div>
+      <div id="SCENE-object-support">A real screen or the thing the sentence names</div>
+    </div>
+    <div id="SCENE-number">86</div>
+    <div id="SCENE-label">what the number counts</div>
+    <div id="SCENE-source">Source and period</div>
+  </div>
+  <script>
+    (() => {
+      const w = window.__words["SCENE"];
+      const tl = gsap.timeline({ paused: true });
+      // The object is on screen at 0, so a paused frame is never empty.
+      // In the first scene, the first frame is the thumbnail: show the number at 0 too (remove its fromTo).
+      tl.fromTo("#SCENE-object", { x: -30 }, { x: 0, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#SCENE-number", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)" }, w[2]);
+      tl.fromTo("#SCENE-label", { opacity: 0 }, { opacity: 1, duration: 0.3 }, w[4]);
+      tl.fromTo("#SCENE-source", { opacity: 0 }, { opacity: 1, duration: 0.3 }, w[4] + 0.4);
+      window.__timelines["SCENE"] = tl;
+    })();
+  </script>
+</template>
